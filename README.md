@@ -53,10 +53,9 @@ Yamaha, Steinway ve duvar piyanosu kayıtları. Kendi klavyeni bağlayıp siteyi
 
 ## Kendi notanı yükle
 
-| Dosya | Sitede | Bilgisayarında |
-|:--|:-:|:-:|
-| MusicXML, MXL, MIDI | ✅ | ✅ |
-| PDF, fotoğraf, ekran görüntüsü | | ✅ |
+Fotoğraf, ekran görüntüsü, PDF, MusicXML, MXL ve MIDI yükleyebilirsin. Fotoğraf ve PDF'yi de sitenin kendisi okur, bir şey kurman gerekmez.
+
+İlk fotoğraf ya da PDF'de nota okuyucu bir kez iner (yaklaşık 170 MB), sonra tarayıcında durur. Sade bir sayfa 15 ile 30 saniye, yoğun bir sayfa daha uzun sürer. Okuma arada nota kaçırabilir, aslıyla karşılaştır.
 
 Yüklediklerin yalnız senin tarayıcında durur, hiçbir yere gönderilmez. Tek dosyaya aktarıp başka bilgisayarda açabilirsin.
 
@@ -69,7 +68,9 @@ npm install
 npm start
 ```
 
-Sonra `http://localhost:5173` adresini aç. PDF ve fotoğraf okumak için bir kez `npm run kur` çalıştır (Mac, [`uv`](https://docs.astral.sh/uv/) gerekir).
+Sonra `http://localhost:5173` adresini aç. İlk açılışta nota okuyucunun dosyaları da iner.
+
+Daha hızlı okumak istersen bir kez `npm run kur` çalıştır (Mac, [`uv`](https://docs.astral.sh/uv/) gerekir). Kuruluysa okumayı tarayıcı yerine bilgisayarın yapar.
 
 <details>
 <summary><b>Kısayollar</b></summary>
@@ -108,7 +109,9 @@ Depoyu `main` dalına gönder, sonra depo ayarlarında Pages › Source › **Gi
 <summary><b>Kullanılan kaynaklar ve lisanslar</b></summary>
 <br>
 
+- Nota okuyucu: Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0. Kodu değiştirilmeden kullanılıyor. Model ağırlıkları: homr contributors, CC BY-SA 4.0.
+- Okuyucu tarayıcıda [Pyodide](https://pyodide.org) ve [ONNX Runtime](https://onnxruntime.ai) ile çalışır, PDF'yi [PDF.js](https://mozilla.github.io/pdf.js/) açar. Dosyaların sürümleri ve özetleri `src/oku.json` içinde.
 - Piyano sesleri: Salamander (Yamaha C5), Splendid (Steinway) ve VCSL Knight (duvar piyanosu); kuyruklular üç, duvar piyanosu iki basış gücünde kayıtlı. Vuruş gücünü `src/touch.js` seçer, dosyaları `scripts/make-piano.py` üretir. Lisanslar: `public/sesler/LISANS.txt`.
-- Nota çizimi: Verovio (LGPL-3.0). PDF okuma: homr (AGPL-3.0, ayrı program). El çizimi Gemini ile üretildi (`art/hand-source.png`).
+- Nota çizimi: Verovio (LGPL-3.0). El çizimi Gemini ile üretildi (`art/hand-source.png`).
 
 </details>

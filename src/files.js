@@ -21,6 +21,7 @@ const omr = async (file, ext, signal) => {
   const r = await fetch('api/omr', { method: 'POST', signal, body: file, headers: { 'x-file-ext': ext, 'content-type': 'application/octet-stream' } });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Nota okunamadı.'); return r.text();
 };
+const mb = b => Math.round(b / 1e6);
 const isPic = f => /\.(png|jpe?g|webp|heic|heif)$/i.test(f.name) || f.type.startsWith('image/');
 
 const midi = async buf => { const { default: pkg, Midi } = await import('@tonejs/midi'); try { return new (Midi ?? pkg.Midi)(buf); } catch { throw new Error('Bu MIDI dosyası okunamadı; bozuk olabilir.'); } };
@@ -47,10 +48,12 @@ export async function readScore(files, onStatus = () => {}, choose = null, signa
     s = fromMidi(m, base, pick); s.src = { midi: buf, pick };
   } else if (files.length === 1 && isXml(file)) { const xml = await xmlFrom(file, ext); s = parseMusicXML(xml); s.src = { xml, pages: [{ name: file.name, xml }] }; }
   else if (files.every(canJoin)) {
-    if (files.some(f => !isXml(f)) && !await helper()) throw new Error('PDF ve fotoğraf okumak için yardımcı programın bilgisayarında çalışması gerekir. Proje klasöründe “npm run kur” ve ardından “npm start” yazıp uygulamayı oradan aç. MusicXML ve MIDI dosyaları burada da çalışır.');
-    const xs = []; for (const [i, f] of files.entries()) { onStatus(files.length > 1 ? `${files.length} sayfadan ${i + 1}. okunuyor` : 'Notan okunuyor', i); 
-      const x = extOf(f); try { if (!done.has(f)) done.set(f, isXml(f) ? await xmlFrom(f, x) : await omr(f, x, signal)); } catch (e) { if (files.length > 1 && !signal?.aborted) e.message = `${i + 1}. sayfa: ${e.message}`; throw e; } xs.push(done.get(f)); }
+    const web = files.some(f => !isXml(f) && !done.has(f)) && !await helper() ? (await import('./okuyucu.js')).reader(signal, (got, all) => onStatus(got < all ? `Nota okuyucu iniyor: ${mb(got)} / ${mb(all)} MB` : 'Notan okunuyor', at, got / all)) : null; let at = 0; // bilgisayarda kurulu okuyucu varsa o, yoksa sitenin kendisi okur
+    try {
+    const xs = []; for (const [i, f] of files.entries()) { at = i; onStatus(files.length > 1 ? `${files.length} sayfadan ${i + 1}. okunuyor` : 'Notan okunuyor', i); 
+      const x = extOf(f); try { if (!done.has(f)) done.set(f, isXml(f) ? await xmlFrom(f, x) : web ? await web.read(f, x) : await omr(f, x, signal)); } catch (e) { if (files.length > 1 && !signal?.aborted) e.message = `${i + 1}. sayfa: ${e.message}`; throw e; } xs.push(done.get(f)); }
     const xml = xs.length > 1 ? mergeXML(xs) : xs[0]; s = parseMusicXML(xml); s.src = { xml, pages: files.map((f, i) => kept.get(f) ?? { name: f.name, xml: xs[i] }) }; s.title = ''; if (files.some(f => !isXml(f))) s.warnings.unshift('Görüntüden okundu, yanlış nota olabilir.');
+    } finally { web?.close(); }
   } else if (/^gp[x345]?$/.test(ext)) throw new Error('Guitar Pro dosyası doğrudan açılamıyor. MuseScore’da açıp MusicXML ya da MIDI olarak kaydet, sonra onu yükle.');
   else throw new Error(`.${ext} dosyaları desteklenmiyor. MusicXML, MXL, MIDI, PDF veya nota fotoğrafı yükle.`);
   s.title ||= base; return s;

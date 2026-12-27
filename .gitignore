@@ -3,5 +3,6 @@ dist/
 server/.venv/
 test/tmp/
 .DS_Store
+public/oku/
 .env*
 .claude/

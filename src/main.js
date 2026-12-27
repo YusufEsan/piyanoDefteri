@@ -76,18 +76,18 @@ function choose(tr) {
 // Bekleme ekranı: kısa işlerde hiç görünmez; okuma sürerken sayfanın kendisini ve kalan süreyi gösterir
 let wait = null;
 const SHEET = (() => { let o = ''; for (let r = 0; r < 5; r++) { const y = 50 + r * 82; for (let l = 0; l < 5; l++) o += `<path d="M28 ${y + l * 8}H332"/>`; for (let k = 0; k < 9; k++) { const q = y + 32 - (k * 5 + r * 3) % 9 * 4, x = 52 + k * 32; o += `<ellipse cx="${x}" cy="${q}" rx="5.500" ry="4"/><path class="k" d="M${x + 5} ${q}v-25"/>`; } } return `<svg viewBox="0 0 360 480" aria-hidden="true">${o}</svg>`; })();
-function busy(m, i = 0) {
+function busy(m, i = 0, pre = null) { // pre: okuyucu inerken ne kadarı geldi (0-1)
   if (!m) { if (wait) { clearTimeout(wait.show); clearInterval(wait.tick); wait.urls.forEach(u => u && URL.revokeObjectURL(u)); wait = null; $('load').close(); } return; }
-  $('loadt').textContent = m; if (!wait) return;
+  $('loadt').textContent = m; if (!wait) return; if (pre != null) { wait.pre = pre < 1 ? pre : null; if (pre >= 1) { const t = performance.now(); wait.skip = t - wait.born; wait.t = t; } }
   if (i !== wait.i) { wait.i = i; wait.t = performance.now(); const u = wait.urls[i], im = new Image(); $('page').innerHTML = SHEET; if (u) { im.alt = ''; im.onload = () => { if (wait?.i === i) $('page').replaceChildren(im); }; im.src = u; }
     $('tabs').replaceChildren(...(wait.urls.length > 1 ? wait.urls.map((_, k) => { const e = document.createElement('i'); e.className = k < i ? 'ok' : k === i ? 'on' : ''; e.textContent = k + 1; return e; }) : [])); }
 }
 function waitFor(files) {
   busy(''); const read = needsReading(files), key = 'sure-' + (/\.pdf$/i.test(files.find(f => !pageOf(f))?.name) ? 'pdf' : 'resim'), est = Math.max(4, +store.get(key) || 30), n = files.length;
-  wait = { stop: new AbortController(), i: -1, t: 0, urls: files.map(f => read && f.type.startsWith('image/') ? URL.createObjectURL(f) : null), key: read && key };
+  wait = { stop: new AbortController(), i: -1, t: 0, born: performance.now(), skip: 0, pre: null, urls: files.map(f => read && f.type.startsWith('image/') ? URL.createObjectURL(f) : null), key: read && key };
   $('loadf').textContent = n > 1 ? `${files[0].name} ve ${n - 1} sayfa daha` : files[0].name; $('loadn').hidden = !read;
   const tick = () => { const t = (performance.now() - wait.t) / 1000, x = t / est, p = (wait.i + (x < .8 ? x : 1 - .2 * Math.exp(-(x - .8) * 3))) / n, left = est * (n - wait.i) - t; // tahmini aşınca çubuk yavaşlar, bitmiş gibi durmaz
-    $('bar').style.width = (read ? p : .5) * 100 + '%'; $('loads').textContent = !read ? '' : left > 3 ? `Yaklaşık ${left > 90 ? Math.round(left / 60) + ' dakika' : Math.ceil(left / 5) * 5 + ' saniye'} kaldı` : x < 1.5 ? 'Bitmek üzere' : 'Beklenenden uzun sürüyor, okuma devam ediyor'; };
+    $('bar').style.width = (wait.pre ?? (read ? p : .5)) * 100 + '%'; $('loads').textContent = wait.pre != null ? 'Yalnız ilk sefer iner, sonra tarayıcında durur' : !read ? '' : left > 3 ? `Yaklaşık ${left > 90 ? Math.round(left / 60) + ' dakika' : Math.ceil(left / 5) * 5 + ' saniye'} kaldı` : x < 1.5 ? 'Bitmek üzere' : 'Beklenenden uzun sürüyor, okuma devam ediyor'; };
   busy('Dosya açılıyor'); tick(); wait.tick = setInterval(tick, 200); wait.show = setTimeout(() => $('load').showModal(), 250); return wait.stop.signal;
 }
 const giveUp = () => { job++; clearPages(); wait?.stop.abort(); busy(''); };
@@ -133,8 +133,8 @@ async function open(files, name = '', paged = false) {
   try {
     const ed = paged ? editing : null, id = ed?.id ?? await projects.idOf(files).catch(() => null), old = ed ?? (id && await projects.get(id).catch(() => null)); if (me !== job) return;
     if (old && paged && !ed) { if (named && name && name !== old.title) await projects.put({ ...old, title: name }).catch(console.error); clearPages(); busy(''); return await openProject(old, 'Bu notayı daha önce okutmuştun, kayıtlı projen açıldı.'); } // aynı sayfayı yeniden bekletme
-    const s = await readScore(files, (m, i) => me === job && busy(m, i), tr => { busy(''); return choose(tr); }, sig); if (me !== job) return;
-    const each = Math.round((performance.now() - t0) / 1000 / Math.max(1, files.filter(f => !pageOf(f)).length)); if (read && each >= 3) store.set('sure-' + (/\.pdf$/i.test(files.find(f => !pageOf(f)).name) ? 'pdf' : 'resim'), each); // kısa süre: sayfalar zaten okunmuştu
+    const s = await readScore(files, (m, i, pre) => me === job && busy(m, i, pre), tr => { busy(''); return choose(tr); }, sig); if (me !== job) return;
+    const each = Math.round((performance.now() - t0 - (wait?.skip ?? 0)) / 1000 / Math.max(1, files.filter(f => !pageOf(f)).length)); if (read && each >= 3) store.set('sure-' + (/\.pdf$/i.test(files.find(f => !pageOf(f)).name) ? 'pdf' : 'resim'), each); // kısa süre: sayfalar zaten okunmuştu
     if (s.src.pages) for (const [i, x] of s.src.pages.entries()) x.thumb ??= await small(files[i]); if (me !== job) return;
     busy(''); if (paged) clearPages(); if (ed) s.title = name || ed.title; else if (old) s.title = old.title; else if (name) s.title = name;
     const p = id && { ...old, id, title: s.title, src: s.src, peek: projects.peek(s), at: ed?.at ?? 0, bpm: ed?.bpm ?? null, loop: null, made: old?.made ?? Date.now(), opened: Date.now() };
@@ -214,7 +214,7 @@ async function load(files) {
 $('exp').onclick = async () => { try { await save(await projects.all()); } catch (e) { console.error(e); say('Projeler dışa aktarılamadı.', true); } };
 $('imp').onclick = () => $('impf').click(); $('impf').onchange = e => { const f = [...e.target.files]; e.target.value = ''; load(f); };
 async function library() {
-  $('kinds').textContent = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'Görüntü, PDF, MusicXML, MIDI' : 'MusicXML ya da MIDI';
+  $('kinds').textContent = 'Görüntü, PDF, MusicXML, MIDI';
   await list(); ready4 = await fetch('ornekler/liste.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(x => x.map(p => ({ ...p, notes: p.notes.map(([t, s, m, h]) => ({ t, s, m, h })) }))).catch(e => { console.error(e); return []; }); if (home) await list();
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -311,3 +311,8 @@ addEventListener('click', e => { if (e.detail) e.target.closest('button,#seek')?
 addEventListener('keydown', e => { if (home || wait || $('parts').open || $('tray').open || e.target.closest('select,button,#bpm') || (e.target.id === 'seek' && e.code !== 'Space')) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) hold ? pass() : toggle(); } if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 if (import.meta.env.DEV) window.__lp = { seek: t => { setPlay(false); seek(t); }, get S() { return S; }, get T() { return T; }, get hold() { return hold; }, stage, strip, piano, Piano, SOUNDS };
 library(); requestAnimationFrame(frame);
+// Çok çekirdekli okuma için sayfa yalıtımlı açılmalı: ilk gelişte, hiçbir şeye dokunulmadan bir kez yenilenir
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !crossOriginIsolated) {
+  let used = false; for (const t of ['pointerdown', 'keydown', 'dragenter', 'paste']) addEventListener(t, () => { used = true; }, { once: true, capture: true });
+  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { if (used || !home || wait || performance.now() > 5000 || sessionStorage.getItem('yalitim')) return; sessionStorage.setItem('yalitim', '1'); location.reload(); }).catch(e => console.warn(e));
+}
