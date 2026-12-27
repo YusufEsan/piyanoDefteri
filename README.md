@@ -24,7 +24,7 @@ Adım adım modunda parça her notada durur ve seni bekler. Renkli tuşa bas, s�
 
 ## Kendin çal, kaydet
 
-<img src="docs/kayit.png" alt="Kendin çal ekranı: basılan tuşların notaları yukarı doğru yükseliyor" width="100%">
+<img src="docs/kayit.gif" alt="Bilgisayar tuşlarıyla bir ezgi çalınıp kaydediliyor, sonra el aynısını geri çalıyor" width="100%">
 
 MIDI klavyenle, bilgisayarının tuşlarıyla, farenle ya da telefonda dokunarak çal. Kaydı bitirince parça Projelerim'e eklenir ve iki el aynısını geri çalar. Vuruş gücü ve pedal MIDI klavyeden alınır.
 
