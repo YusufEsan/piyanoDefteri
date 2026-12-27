@@ -24,7 +24,9 @@ let fade = 0, stay = 0;
 const arm = () => { clearTimeout(fade); if (stay) fade = setTimeout(() => say(''), stay); };
 const say = (m, bad, back = null) => { undo = back; $('msgu').hidden = !back; $('msg').hidden = !m; $('msgt').textContent = m || ''; $('msg').classList.toggle('bad', !!bad); stay = m && !bad ? back ? 8000 : Math.max(3500, Math.min(6500, 1800 + m.length * 38)) : 0; arm(); };
 $('msg').onpointerenter = arm; // üstüne gelince süre baştan başlar, ama kutu yine kendi kapanır
-function setPlay(p) { if (p && stay && !undo) say(''); playing = p; document.body.classList.toggle('playing', p); icon($('play'), p ? 'pause' : 'play', p ? 'Durdur' : 'Çal'); if (!p) { piano.silence(); release(); } last = performance.now(); wake(); }
+function setPlay(p) { if (p && stay && !undo) say(''); playing = p; document.body.classList.toggle('playing', p); icon($('play'), p ? 'pause' : 'play', p ? 'Durdur' : 'Çal'); if (!p) { piano.silence(); release(); } last = performance.now(); wake(); awake(p); }
+// Çalarken telefonun ekranı kararmasın
+let lamp = null; async function awake(on) { if (!on) { lamp?.release().catch(() => {}); lamp = null; } else if (!lamp && navigator.wakeLock) try { const l = await navigator.wakeLock.request('screen'); if (playing) { lamp = l; l.onrelease = () => { if (lamp === l) lamp = null; }; } else l.release(); } catch { /* izin yok */ } }
 function release() { hold = null; stage.wait = null; stage.down.clear(); $('hint').hidden = true; }
 function seek(t) { T = t; done = t - .001; release(); piano.silence(); next = S.notes.findIndex(n => n.t >= T - .001); if (next < 0) next = S.notes.length; }
 function group() { steps = []; for (const n of S.notes) if (stage.active(n.h)) { const g = steps.at(-1); if (g && n.t - g.t < .03) g.n.push(n); else steps.push({ t: n.t, n: [n] }); } }
@@ -42,8 +44,9 @@ function restyle() {
   for (const n of S.notes) if (n.h === 'L' && n.t <= Math.max(T, sent) && n.t + n.s - T > .12) sound(n);
 }
 const sound = n => { if (!stage.active(n.h) || loop && n.t >= S.measures[loop[1]].end - .001) return; const late = Math.max(0, T - n.t), V = piano.play(n.m, (n.t - T) / speed, ((n.ring ?? n.s) - late) / speed, n.vol ?? 1, n.vel); if (V) V.h = n.h; };
+let homeY = 0; // telefonda listenin kaldığı yer
 async function use(score, p = null, fresh = true) {
-  setPlay(false); keep(); cur = p; home = false; document.body.classList.remove('home', 'nostrip'); show(score);
+  if (home) homeY = $('app').scrollTop; setPlay(false); keep(); cur = p; home = false; document.body.classList.remove('home', 'nostrip'); show(score);
   S.own ??= S.notes; if (S.auto === undefined) S.auto = needsLeft(S, S.own) ? { off: { notes: S.own, groups: S.groups } } : null;
   S.mood = S.auto ? mood(S, S.own) : 'akici'; $('style').options[0].textContent = `Otomatik (${S.mood === 'duygusal' ? 'Duygusal' : 'Akıcı'})`; S.style = p?.eslik ?? (p?.style !== 'akici' ? p?.style : null) ?? store.get('eslik') ?? 'oto'; /* eski kayıtlardaki 'akici' seçim değil varsayılandı */ $('style').value = S.style; $('style').disabled = !S.auto; $('style').title = S.auto ? '' : 'Bu parçanın kendi sol eli var'; $('left').hidden = !S.auto; const added = S.auto && (p?.left ?? S.left ?? true); if (S.auto) setLeft(added);
   $('title').textContent = S.title || 'Adsız parça'; document.title = (S.title || 'Adsız parça') + ' – Piyano Defteri';
@@ -64,8 +67,8 @@ function resume(p) {
 let idle = 0;
 function wake() { document.body.classList.remove('calm'); clearTimeout(idle); if (playing && !home) idle = setTimeout(() => { if (playing && !home && !$('opts').matches(':popover-open') && !document.querySelector('footer :focus-visible')) document.body.classList.add('calm'); }, 2200); }
 let mx = 0, my = 0; addEventListener('pointermove', e => { if (Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) < 4) return; mx = e.clientX; my = e.clientY; wake(); }); addEventListener('pointerdown', wake); addEventListener('focusin', wake); $('opts').addEventListener('toggle', wake);
-setInterval(() => playing && keep(), 4000); addEventListener('pagehide', () => keep()); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); else last = performance.now(); });
-function goHome() { job++; setPlay(false); keep(); cur = null; say(''); home = true; speed = .7; document.title = 'Piyano Defteri'; document.body.classList.add('home'); stage.mode = 'both'; press($('hand'), 'both'); if (demo) { show(demo); T = -LEAD; } list(); }
+setInterval(() => playing && keep(), 4000); addEventListener('pagehide', () => keep()); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); else { last = performance.now(); if (playing) awake(true); } });
+function goHome() { job++; setPlay(false); keep(); cur = null; say(''); home = true; speed = .7; document.title = 'Piyano Defteri'; document.body.classList.add('home'); stage.mode = 'both'; press($('hand'), 'both'); if (demo) { show(demo); T = -LEAD; } list().then(() => { if (home) $('app').scrollTop = homeY; }); }
 // Çok çalgılı MIDI: varsayılan sağ el en tiz, sol el en pes parti
 function choose(tr) {
   say(''); const by = [...tr].sort((a, b) => b.mean - a.mean), D = $('parts');
@@ -77,6 +80,7 @@ function choose(tr) {
 let wait = null;
 const SHEET = (() => { let o = ''; for (let r = 0; r < 5; r++) { const y = 50 + r * 82; for (let l = 0; l < 5; l++) o += `<path d="M28 ${y + l * 8}H332"/>`; for (let k = 0; k < 9; k++) { const q = y + 32 - (k * 5 + r * 3) % 9 * 4, x = 52 + k * 32; o += `<ellipse cx="${x}" cy="${q}" rx="5.500" ry="4"/><path class="k" d="M${x + 5} ${q}v-25"/>`; } } return `<svg viewBox="0 0 360 480" aria-hidden="true">${o}</svg>`; })();
 function busy(m, i = 0, pre = null) { // pre: okuyucu inerken ne kadarı geldi (0-1)
+  if (!m) sessionStorage.removeItem('okuma');
   if (!m) { if (wait) { clearTimeout(wait.show); clearInterval(wait.tick); wait.urls.forEach(u => u && URL.revokeObjectURL(u)); wait = null; $('load').close(); } return; }
   $('loadt').textContent = m; if (!wait) return; if (pre != null) { wait.pre = pre < 1 ? pre : null; if (pre >= 1) { const t = performance.now(); wait.skip = t - wait.born; wait.t = t; } }
   if (i !== wait.i) { wait.i = i; wait.t = performance.now(); const u = wait.urls[i], im = new Image(); $('page').innerHTML = SHEET; if (u) { im.alt = ''; im.onload = () => { if (wait?.i === i) $('page').replaceChildren(im); }; im.src = u; }
@@ -88,8 +92,9 @@ function waitFor(files) {
   $('loadf').textContent = n > 1 ? `${files[0].name} ve ${n - 1} sayfa daha` : files[0].name; $('loadn').hidden = !read;
   const tick = () => { const t = (performance.now() - wait.t) / 1000, x = t / est, p = (wait.i + (x < .8 ? x : 1 - .2 * Math.exp(-(x - .8) * 3))) / n, left = est * (n - wait.i) - t; // tahmini aşınca çubuk yavaşlar, bitmiş gibi durmaz
     $('bar').style.width = (wait.pre ?? (read ? p : .5)) * 100 + '%'; $('loads').textContent = wait.pre != null ? 'Yalnız ilk sefer iner, sonra tarayıcında durur' : !read ? '' : left > 3 ? `Yaklaşık ${left > 90 ? Math.round(left / 60) + ' dakika' : Math.ceil(left / 5) * 5 + ' saniye'} kaldı` : x < 1.5 ? 'Bitmek üzere' : 'Beklenenden uzun sürüyor, okuma devam ediyor'; };
-  busy('Dosya açılıyor'); tick(); wait.tick = setInterval(tick, 200); wait.show = setTimeout(() => $('load').showModal(), 250); return wait.stop.signal;
+  busy('Dosya açılıyor'); if (read) sessionStorage.setItem('okuma', '1'); tick(); wait.tick = setInterval(tick, 200); wait.show = setTimeout(() => $('load').showModal(), 250); return wait.stop.signal;
 }
+addEventListener('pagehide', () => sessionStorage.removeItem('okuma')); // kendi kapanan sayfada iz kalmaz; bellek yetmeyip düşen sayfada kalır
 const giveUp = () => { job++; clearPages(); wait?.stop.abort(); busy(''); };
 $('stop').onclick = giveUp; $('load').oncancel = e => { e.preventDefault(); giveUp(); };
 // Sayfalar: bir şarkının bütün sayfaları eklenir, sıraya dizilir, tek parça olarak okunur
@@ -123,6 +128,7 @@ function tray(err = '') {
     c.ondragstart = e => { e.dataTransfer.setData('text/x-sayfa', i); e.dataTransfer.effectAllowed = 'move'; }; c.ondragover = e => { if (e.dataTransfer.types.includes('text/x-sayfa')) { e.preventDefault(); c.classList.add('here'); } }; c.ondragleave = () => c.classList.remove('here');
     c.ondrop = e => { const a = e.dataTransfer.getData('text/x-sayfa'); if (a !== '') { e.preventDefault(); e.stopPropagation(); move(+a, i); } }; return c;
   }), el('li', { className: 'plus' }, el('button', { type: 'button', onclick: () => $('file').click() }, pic('plus'), 'Sayfa ekle')));
+  $('trayw').hidden = true; if (matchMedia('(hover: none)').matches && pages.some(p => !pageOf(p.f) && needsReading([p.f]))) globalThis.caches?.keys().then(k => { $('trayw').hidden = k.some(x => x.startsWith('oku-')); }).catch(() => {});
   $('trayok').disabled = !pages.length; $('trayok').textContent = editing ? (extra ? `${extra} yeni sayfayı ekle` : 'Kaydet') : pages.length > 1 ? `${pages.length} sayfayı tek şarkı olarak oku` : 'Notayı oku'; if (!$('tray').open) $('tray').showModal();
 }
 $('trayn').oninput = () => { named = true; }; $('trayx').onclick = () => { $('tray').close(); clearPages(); }; $('tray').oncancel = clearPages;
@@ -182,7 +188,8 @@ function rowReady(p) { row(p.title, `${p.by}, ${long(p.end)}`, p, () => openRead
 function rowMine(p) {
   const at = p.at > .5 && p.at < p.peek.end - 1 ? `, kaldığın yer ${Math.floor(p.at / 60)}:${String(Math.floor(p.at % 60)).padStart(2, '0')}` : '', r = row(p.title, long(p.peek.end) + at, p.peek, () => openProject(p), p.id, () => hear(p));
   const act = (n, t, go, err) => { const b = el('button', { className: 'icon', title: t, onclick: () => Promise.resolve(go()).catch(e => { console.error(e); say(err, true); }) }, pic(n)); b.setAttribute('aria-label', `${p.title}: ${t.toLocaleLowerCase('tr')}`); return b; };
-  r.append(el('div', { className: 'acts' }, ...(p.src.xml ? [act('plus', 'Sayfa ekle', () => edit(p), 'Proje açılamadı.')] : []), act('pen', 'Adını değiştir', () => rename(p, r)), act('down', 'Dışa aktar', () => save([p]), 'Proje dışa aktarılamadı.'), act('bin', 'Sil', () => remove(p), 'Proje silinemedi.')));
+  const dots = act('dots', 'Seçenekler', () => { const on = !r.classList.contains('act'); document.querySelectorAll('.tile.act').forEach(t => t.classList.remove('act')); r.classList.toggle('act', on); dots.setAttribute('aria-expanded', on); }); dots.classList.add('dots');
+  r.append(dots, el('div', { className: 'acts' }, ...(p.src.xml ? [act('plus', 'Sayfa ekle', () => edit(p), 'Proje açılamadı.')] : []), act('pen', 'Adını değiştir', () => rename(p, r)), act('down', 'Dışa aktar', () => save([p]), 'Proje dışa aktarılamadı.'), act('bin', 'Sil', () => remove(p), 'Proje silinemedi.')));
 }
 async function list() {
   const me = ++drawn, mine = await projects.all().catch(e => { console.error(e); return []; }); if (me !== drawn || !home) return;
@@ -297,10 +304,13 @@ $('names').onclick = () => { stage.latin = !stage.latin; $('names').textContent 
 $('sound').onclick = () => { if (loud && !piano.on) return source(true); loud = !loud; hush(); };
 const setLoop = () => { const a = +$('from').value, b = +$('to').value, on = $('loop').getAttribute('aria-pressed') === 'true'; $('range').hidden = !on; loop = on ? [Math.min(a, b), Math.max(a, b)] : null; if (loop) seek(S.measures[loop[0]].t); };
 $('loop').onclick = () => { const on = $('loop').getAttribute('aria-pressed') !== 'true'; if (on) { const k = Math.max(0, S.measures.findLastIndex(m => m.t <= T + .01)); $('from').value = k; $('to').value = Math.min(k + 3, S.measures.length - 1); } $('loop').setAttribute('aria-pressed', on); setLoop(); }; $('from').onchange = $('to').onchange = setLoop;
-// Fareyle çalma: basılı tutunca ses sürer, sürükleyince tuştan tuşa kayar
-let held = null; const lift = () => { if (!held) return; const { m, t } = held; held = null; stage.lift(m); setTimeout(() => held?.m !== m && piano.up(m), Math.max(0, 300 - (performance.now() - t))); };
-const poke = e => { if (home) return; const m = stage.keyAt(e.offsetX, e.offsetY); if (m === held?.m) return; lift(); if (m == null) return; held = { m, t: performance.now() }; key(m, .64, [e.offsetX, e.offsetY]); };
-$('cv').onpointerdown = e => { if (e.button) return; piano.start(); if (!home && stage.keyAt(e.offsetX, e.offsetY) != null) $('cv').setPointerCapture(e.pointerId); poke(e); }; $('cv').onpointermove = e => { if (held && e.buttons) poke(e); else if (!held) $('cv').style.cursor = !home && stage.keyAt(e.offsetX, e.offsetY) != null ? 'pointer' : ''; }; $('cv').onpointerup = $('cv').onpointercancel = $('cv').onlostpointercapture = lift;
+// Fareyle ya da parmaklarla çalma: basılı tutunca ses sürer, kaydırınca tuştan tuşa geçer; her parmak ayrı tuşa basar
+const held = new Map(), lift = id => { const q = held.get(id); if (!q) return; held.delete(id); if ([...held.values()].some(o => o.m === q.m)) return; stage.lift(q.m); setTimeout(() => ![...held.values()].some(o => o.m === q.m) && piano.up(q.m), Math.max(0, 300 - (performance.now() - q.t))); };
+// Dar tuşta parmak tam denk gelmez: beklenen tuşa yakın dokunuş ona sayılır
+const near = (e, m) => { if (m == null || !hold || e.pointerType !== 'touch' || stage.wait?.has(m)) return m; let best = m, d = 24; for (const k of stage.wait?.keys() ?? []) { const x = Math.abs(stage.keyX(k) - e.offsetX); if (x < d) { d = x; best = k; } } return best; };
+const poke = e => { if (home) return; const m = near(e, stage.keyAt(e.offsetX, e.offsetY)); if (m === held.get(e.pointerId)?.m) return; lift(e.pointerId); if (m == null) return; held.set(e.pointerId, { m, t: performance.now() }); key(m, .64, [e.offsetX, e.offsetY]); };
+$('cv').onpointerdown = e => { if (e.button) return; piano.start(); if (!home && stage.keyAt(e.offsetX, e.offsetY) != null) $('cv').setPointerCapture(e.pointerId); poke(e); }; $('cv').onpointermove = e => { if (held.has(e.pointerId) && e.buttons) poke(e); else if (!held.size) $('cv').style.cursor = !home && stage.keyAt(e.offsetX, e.offsetY) != null ? 'pointer' : ''; }; $('cv').onpointerup = $('cv').onpointercancel = $('cv').onlostpointercapture = e => lift(e.pointerId);
+$('cv').onclick = () => { if (home && matchMedia('(max-width:820px),(max-width:1000px) and (max-height:500px)').matches) $('nowgo').click(); };
 $('open').onclick = () => $('file').click(); $('file').onchange = e => { const f = [...e.target.files]; take(f); e.target.value = ''; };
 $('msgx').onclick = () => say(''); $('msgu').onclick = () => undo?.(); $('which').onclick = e => { const v = e.target.dataset.v; if (v) { tab = v; $('q').value = ''; list(); } };
 addEventListener('dragover', e => { if (!e.dataTransfer.types.includes('Files')) return; e.preventDefault(); document.body.classList.add('drag'); });
@@ -311,6 +321,7 @@ addEventListener('click', e => { if (e.detail) e.target.closest('button,#seek')?
 addEventListener('keydown', e => { if (home || wait || $('parts').open || $('tray').open || e.target.closest('select,button,#bpm') || (e.target.id === 'seek' && e.code !== 'Space')) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) hold ? pass() : toggle(); } if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 if (import.meta.env.DEV) window.__lp = { seek: t => { setPlay(false); seek(t); }, get S() { return S; }, get T() { return T; }, get hold() { return hold; }, stage, strip, piano, Piano, SOUNDS };
 library(); requestAnimationFrame(frame);
+if (sessionStorage.getItem('okuma')) { sessionStorage.removeItem('okuma'); say('Okurken cihazın belleği yetmedi ve sayfa yenilendi. Öteki uygulamaları kapatıp sayfaları tek tek dene ya da bilgisayarda okutup projeyi buraya aktar.', true); }
 // Çok çekirdekli okuma için sayfa yalıtımlı açılmalı: ilk gelişte, hiçbir şeye dokunulmadan bir kez yenilenir
 if (import.meta.env.PROD && 'serviceWorker' in navigator && !crossOriginIsolated) {
   let used = false; for (const t of ['pointerdown', 'keydown', 'dragenter', 'paste']) addEventListener(t, () => { used = true; }, { once: true, capture: true });

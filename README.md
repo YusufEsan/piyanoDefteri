@@ -22,6 +22,12 @@ Adım adım modunda parça her notada durur ve seni bekler. Renkli tuşa bas, s�
 <img src="docs/adim.gif" alt="Adım adım modunda renkli tuşa basıldıkça parça ilerliyor" width="100%">
 </div>
 
+## Telefonda da çalışır
+
+<img src="docs/telefon.png" alt="Telefonda açılış, dik ve yatay çalma ekranı" width="100%">
+
+Dik tutunca kontroller elinin altında, yan çevirince ekranın tamamı klavye. Tuşlara birkaç parmakla birden basabilirsin. Fotoğraf ve PDF okumak telefonu zorlar; bellek yetmezse notayı bilgisayarda okutup projeyi telefona aktar.
+
 ## Neler yapabilir
 
 <table>

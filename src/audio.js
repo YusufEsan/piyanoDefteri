@@ -29,7 +29,7 @@ export class Piano {
     this.tone = ac.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.Q.value = .3; const cv = ac.createConvolver(); cv.buffer = ir; this.wet = ac.createGain(); this.bus.connect(this.tone); this.tone.connect(lim); this.tone.connect(cv).connect(this.wet).connect(lim); this.shape();
   }
   shape() { if (!this.ac) return; const s = SOUNDS[this.kind]; this.wet.gain.value = s.room; this.bus.gain.value = s.gain; this.tone.frequency.value = s.tone ?? 20000; }
-  async start() { if (!this.ac) this.build(new AudioContext()); if (this.ac.state !== 'running') await this.ac.resume(); }
+  async start() { if (!this.ac) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* iPhone sessizdeyken de çalsın */ this.build(new AudioContext()); } if (this.ac.state !== 'running') await this.ac.resume(); }
   // Parçanın tuşlarını, çalınacakları basışla hazırla: [[midi, vuruş gücü], …]
   load(ms = this.need, kind = this.kind) { this.need = ms; const { dir, soft } = SOUNDS[kind]; return Promise.allSettled([...new Set(ms.map(([m, v]) => `${layer(v, soft)}/${near(m)}`))].map(k => sample(dir, k))); }
   // Yeni sesin kayıtları inene dek eskisi çalar; inince geçilir, eskisi bellekten atılır

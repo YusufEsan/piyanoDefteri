@@ -14,6 +14,7 @@
 <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/></symbol>
 <symbol id="i-sound" viewBox="0 0 24 24"><path d="M5 9.5v5h3.5L13 18V6L8.500 9.500zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></symbol>
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M5 9.5v5h3.5L13 18V6L8.500 9.500zM17 10l4 4M21 10l-4 4"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle class="f" cx="5" cy="12" r="1"/><circle class="f" cx="12" cy="12" r="1"/><circle class="f" cx="19" cy="12" r="1"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></symbol>
 <symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -47,7 +48,7 @@
 <div id="msg" role="status" hidden><span id="msgt"></span><button id="msgu" hidden>Geri al</button><button id="msgx">Kapat</button></div>
 <dialog id="load" aria-labelledby="loadt"><div class="desk" aria-hidden="true"><div class="paper"><div id="page"></div><b></b></div></div>
 <div class="info"><h2 id="loadt" role="status"></h2><p id="loadf"></p><div class="bar"><i id="bar"></i></div><p id="loads"></p><div id="tabs" aria-hidden="true"></div><p id="loadn">Bitince Projelerim’e kaydedilir. Bir dahaki sefere beklemeden açılır.</p><button id="stop" class="quiet">Vazgeç</button></div></dialog>
-<dialog id="tray" aria-labelledby="trayh"><form id="trayf"><h2 id="trayh">Şarkının sayfaları</h2><p>Bütün sayfaları ekle ve sırasına diz. Sürükleyebilir, ekran görüntüsünü doğrudan yapıştırabilirsin.</p><ol id="trayl"></ol><p id="traye" role="alert" hidden></p>
+<dialog id="tray" aria-labelledby="trayh"><form id="trayf"><h2 id="trayh" tabindex="-1" autofocus>Şarkının sayfaları</h2><p>Bütün sayfaları ekle ve sırasına diz.<span class="pc"> Sürükleyebilir, ekran görüntüsünü doğrudan yapıştırabilirsin.</span></p><ol id="trayl"></ol><p id="trayw" hidden>İlk okumada nota okuyucu iner (170 MB). Wi-Fi’a bağlı olman iyi olur.</p><p id="traye" role="alert" hidden></p>
 <div class="end"><label>Şarkının adı<input id="trayn" maxlength="120" autocomplete="off"></label><button type="button" id="trayx">Vazgeç</button><button class="ok" id="trayok"></button></div></form></dialog>
 <dialog id="parts"><form method="dialog"><h2>Hangi partileri çalacaksın?</h2><p>Bu dosyada birden çok çalgı var.</p><label>Sağ el<select id="pR"></select></label><label>Sol el<select id="pL"></select></label><button class="ok" value="ok">Partileri aç</button></form></dialog>
 <div id="drop">Notayı buraya bırak</div><script type="module" src="/src/main.js"></script></body></html>

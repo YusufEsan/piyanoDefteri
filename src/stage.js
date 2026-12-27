@@ -21,9 +21,9 @@ export class Stage {
     this.vw = 0;
     this.byMidi = new Map(); this.notes.forEach(n => { if (!this.byMidi.has(n.m)) this.byMidi.set(n.m, []); this.byMidi.get(n.m).push(n); });
   }
-  // Klavye pencereye göre: geniş ekranda en az 4,5, telefonda 2,5 oktav; parçanın bütün notaları sığar
+  // Klavye pencereye göre: geniş ekranda en az 4,5, dik telefonda 2 oktav; parçanın bütün notaları sığar, telefonda tek el seçilince yalnız onunkiler
   range(W) {
-    this.vw = W; const w = this.notes.map(n => white(n.m)), min = Math.max(18, Math.min(32, Math.round(W / 28))); let lo = Math.min(...w) - 1, hi = Math.max(...w) + 1;
+    this.vw = W; const tel = W < 700, mine = tel && this.mode !== 'both' ? this.notes.filter(n => n.h === this.mode) : this.notes, w = (mine.length ? mine : this.notes).map(n => white(n.m)), min = tel ? 14 : Math.max(18, Math.min(32, Math.round(W / 28))); this.vm = this.mode; let lo = Math.min(...w) - 1, hi = Math.max(...w) + 1;
     while (hi - lo + 1 < min) { lo--; if (hi - lo + 1 < min) hi++; }
     if (lo < 5) { hi += 5 - lo; lo = 5; } if (hi > 56) { lo -= hi - 56; hi = 56; } this.lo = Math.max(5, lo); this.hi = hi;
   }
@@ -33,14 +33,15 @@ export class Stage {
     for (let m = 21; m <= 108; m++) { const i = white(m); if (isBlack(m)) { if (y < k.y + k.h * .61 && Math.abs(x - (i + 1 - this.lo) * k.w) < k.w * .3) return m; } else if (i === this.lo + Math.floor(x / k.w)) hit = m; }
     return hit;
   }
+  keyX(m) { return (keyX(m) - this.lo) * this.kb.w; }
   active(h) { return this.mode === 'both' || this.mode === h; }
   first(t) { let a = 0, b = this.notes.length; while (a < b) { const c = (a + b) >> 1; this.notes[c].t < t ? a = c + 1 : b = c; } return a; }
   draw(T, sp) {
     const cv = this.cv, W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1);
-    if (!W || !this.score) return; if (this.vw !== W) this.range(W);
+    if (!W || !this.score) return; if (this.vw !== W || W < 700 && this.vm !== this.mode) this.range(W);
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
-    const n = this.hi - this.lo + 1, w = W / n, kh = Math.min(w * 4.1, H * .3), below = this.hands ? Math.min(w * 4.7, H * .31) : 0;
+    const n = this.hi - this.lo + 1, w = W / n, kh = Math.min(w * 4.1, H * .3), below = this.hands ? Math.min(w * 4.7, H * (H < 420 ? .25 : .31)) : 0;
     const y = H - below - kh - w * .16, hy = y - w * .3, X = m => (keyX(m) - this.lo) * w; this.kb = { y, h: kh, w };
     const font = (s, b = 700) => { g.font = `${b} ${s}px "Rethink Sans Variable",system-ui,sans-serif`; };
     const text = (s, x, y, c, z, b) => { font(z, b); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
@@ -68,8 +69,8 @@ export class Stage {
         if (!this.calm) { const sy = hy - (age * 5 % 7) * w; g.fillStyle = '#ffffff20'; g.fillRect(x - bw / 2, sy - w * .5, bw, w * .5); } g.restore(); g.beginPath(); g.roundRect(x - bw / 2, y0, bw, bh, Math.min(bw * .22, bh / 2)); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
       }
       // yalnızca nota adı; parmak numarası basılan tuştaki rozette
-      const nm = this.name(q), z = Math.min(w * .54, 24, bw / (nm.length * .6)), yb = Math.min(y1, hy); if (z > 6 && yb - Math.max(y0, 0) > z * 1.15) text(nm, x, yb - z * .72, '#fff', z, 750);
-      else if (z <= 6) { const v = Math.min(bw * .95, 11); if (yb - Math.max(y0, 0) > v * nm.length * .62 + 4) { g.save(); g.translate(x, yb - v * nm.length * .31 - 3); g.rotate(-Math.PI / 2); text(nm, 0, 0, '#fff', v, 750); g.restore(); } } // dar notada ad dikey
+      const nm = this.name(q), z = Math.min(w * .54, 24, bw / (nm.length * .6)), yb = Math.min(y1, hy); if (z > 8.5 && yb - Math.max(y0, 0) > z * 1.15) text(nm, x, yb - z * .72, '#fff', z, 750);
+      else if (z <= 8.5) { const v = Math.min(bw * .95, 12.5); if (yb - Math.max(y0, 0) > v * nm.length * .62 + 4) { g.save(); g.translate(x, yb - v * nm.length * .31 - 3); g.rotate(-Math.PI / 2); text(nm, 0, 0, '#fff', v, 750); g.restore(); } } // dar notada ad dikey
     }
     g.globalAlpha = 1; g.restore();
     // klavye
@@ -93,7 +94,8 @@ export class Stage {
       if (p) { const c = g.createLinearGradient(0, y, 0, y + kh); c.addColorStop(0, COLOR[hue(m)]); c.addColorStop(1, SOFT[hue(m)]); g.globalAlpha = p; g.fillStyle = c; g.fill(); g.fillStyle = '#0003'; g.fillRect(x + .6, y, w * .07, kh); g.fillRect(x + w - .6 - w * .07, y, w * .07, kh); g.globalAlpha = 1; }
       const wt = !p && this.wait?.get(m); if (wt) { g.fillStyle = SOFT[wt] + (this.calm ? '88' : Math.round(120 + 70 * Math.sin(now / 190)).toString(16)); g.beginPath(); g.roundRect(x + .6, y, w - 1.2, kh, [0, 0, w * .11, w * .11]); g.fill(); }
       if (this.wrong?.m === m) { g.fillStyle = '#14141c55'; g.fillRect(x + .6, y, w - 1.2, kh); }
-      if (w > 12) text(this.name({ m, step: null }), x + w / 2, y + kh - w * .26 + dn, p > .5 ? '#fff' : i % 7 === 0 ? C.ink : C.dim, Math.min(w * .36, 15), i % 7 === 0 ? 800 : 500);
+      if (w > 17) text(this.name({ m, step: null }), x + w / 2, y + kh - w * .26 + dn, p > .5 ? '#fff' : i % 7 === 0 ? C.ink : C.dim, Math.max(8.5, Math.min(w * .36, 15)), i % 7 === 0 ? 800 : 500);
+      else if (w > 8 && (i % 7 === 0 || p > .5)) text(this.name({ m, step: null }), x + w / 2, y + kh - 8 + dn, p > .5 ? '#fff' : C.ink, Math.min(w * .62, 11), 800); // dar tuşta yalnız Do'lar
     }
     for (let m = 21; m <= 108; m++) if (isBlack(m)) {
       const i = white(m) + 1; if (i <= this.lo || i > this.hi) continue; const x = (i - this.lo) * w + shake(m), p = amt(m), pr = p > .4, bh = kh * .61;

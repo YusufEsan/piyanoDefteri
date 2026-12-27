@@ -1,7 +1,7 @@
 # homr'un beklediği modüllerin tarayıcıdaki karşılıkları. homr'un kendi kodu değişmez.
 import sys, types, os
 import numpy as np
-from js import ORT, modelBytes
+from js import ORT, modelSession
 from pyodide.ffi import to_js
 
 KIND = {'float32': 1, 'uint8': 2, 'int32': 6, 'int64': 7, 'bool': 9, 'float16': 10, 'float64': 11}
@@ -27,7 +27,7 @@ class Binding:
     def get_outputs(self): return self.r
 
 class InferenceSession:
-    def __init__(self, path, *_, **__): self.s = ORT.session(modelBytes(os.path.basename(path)))
+    def __init__(self, path, *_, **__): self.s = modelSession(os.path.basename(path))
     def io_binding(self): return Binding()
     def get_providers(self): return ['CPUExecutionProvider']
     def run_with_iobinding(self, iobinding): iobinding.r = self._go(iobinding.i, iobinding.o)

@@ -19,8 +19,9 @@ self.fetch = (q, o) => { const u = new URL(q?.url ?? q, location.href).href, b =
 async function start() {
   await bring(list.filter(x => !x.when)); postMessage({ ready: true });
   for (const x of list) if (x.to.startsWith('model/')) for (const [n, b] of Object.entries(unzipSync(take(x.to)))) if (n.endsWith('.onnx')) models[n.split('/').pop()] = b;
-  self.modelBytes = n => { const b = models[n]; if (!b) throw new Error('model yok: ' + n); return b; };
-  const cores = navigator.hardwareConcurrency || 2; self.ORT = await ortOpen(base + 'ort/', self.crossOriginIsolated ? Math.max(1, Math.min(8, cores >> 1)) : 1);
+  const open = new Map(); self.modelSession = n => { if (!open.has(n)) { const b = models[n]; if (!b) throw new Error('model yok: ' + n); open.set(n, self.ORT.session(b)); delete models[n]; } return open.get(n); }; // her model bir kez kurulur, ham hâli bellekten gider
+  // Safari (iPhone'da bütün tarayıcılar) çok iş parçacıklı wasm'ı derlerken çöküyor: orada tek iş parçacığı
+  const cores = navigator.hardwareConcurrency || 2, webkit = !/Chrom(e|ium)\/|Firefox\//.test(navigator.userAgent); self.ORT = await ortOpen(base + 'ort/', self.crossOriginIsolated && !webkit ? Math.max(1, Math.min(8, cores >> 1)) : 1, webkit ? 0 : 1); // telefonda bellek havuzu tutulmaz
   const { loadPyodide } = await import(/* @vite-ignore */ base + 'py/pyodide.mjs'), p = await loadPyodide({ indexURL: base + 'py/', stdout() {}, stderr() {} }); await p.loadPackage(['numpy', 'opencv-python', 'pillow', 'typing-extensions'], { messageCallback() {} });
   p.unpackArchive(take('homr-1.0.0-py3-none-any.whl'), 'zip', { extractDir: '/home/pyodide' }); p.runPython(kopru); return p;
 }

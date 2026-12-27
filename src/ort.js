@@ -1,12 +1,12 @@
 // onnxruntime'ın wasm çekirdeğini eşzamanlı çağırır (Python tarafı bekleyemez)
-export async function ortOpen(base, threads) {
+export async function ortOpen(base, threads, pool = 1) {
   const { default: make } = await import(/* @vite-ignore */ base + 'ort-wasm-simd-threaded.mjs'), w = await make({ numThreads: threads, locateFile: f => base + f }), str = new Map(), own = new Map();
   const fail = m => { const s = w.stackSave(), p = w.stackAlloc(8); w._OrtGetLastError(p, p + 4); const t = w.getValue(p + 4, '*'), e = t ? w.UTF8ToString(t) : ''; w.stackRestore(s); throw new Error(m + ': ' + e); };
   if (w._OrtInit(threads, 3)) fail('init');
   const cs = s => { if (!str.has(s)) { const n = w.lengthBytesUTF8(s) + 1, p = w._malloc(n); w.stringToUTF8(s, p, n); str.set(s, p); } return str.get(s); };
   return {
     session(u8) {
-      const p = w._malloc(u8.length); w.HEAPU8.set(u8, p); const o = w._OrtCreateSessionOptions(99, 1, 1, 0, 0, 0, 0, 3, 0, 0, 0); if (!o) fail('options');
+      const p = w._malloc(u8.length); w.HEAPU8.set(u8, p); const o = w._OrtCreateSessionOptions(99, pool, pool, 0, 0, 0, 0, 3, 0, 0, 0); if (!o) fail('options');
       const h = w._OrtCreateSession(p, u8.length, o); w._free(p); w._OrtReleaseSessionOptions(o); if (!h) fail('session');
       const s = w.stackSave(), q = w.stackAlloc(8); w._OrtGetInputOutputCount(h, q, q + 4); const ni = w.getValue(q, '*'), no = w.getValue(q + 4, '*'), names = [];
       for (let i = 0; i < ni + no; i++) { w._OrtGetInputOutputMetadata(h, i, q, q + 4); const n = w.getValue(q, '*'); names.push(w.UTF8ToString(n)); w._OrtFree(n); const m = w.getValue(q + 4, '*'); if (m) w._OrtFree(m); }
