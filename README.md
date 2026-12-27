@@ -1,6 +1,27 @@
 # Piyano Defteri
 
-Notanı yükle; hangi tuşa, hangi parmakla, kaç saniye basacağını iki elle birlikte gör.
+Hiç piyano bilmeyenler için: notanı yükle; hangi tuşa, hangi parmakla, kaç saniye basacağını iki elle birlikte gör.
+
+**Site:** https://yusufesan.github.io/piyanoDefteri/
+
+![Notalar yukarıdan akarken iki el Mavi Tuna'yı çalıyor](docs/calma.gif)
+
+## Neler var
+
+- 81 hazır parça, arama ve kendi notanı yükleme (MusicXML, MIDI; bilgisayarında PDF ve fotoğraf)
+- Her nota için parmak numarası ve kalan süre
+- Akış ve adım adım çalışma, ayarlanabilir hız, ölçü tekrarı
+- Sol eli olmayan parçaya otomatik sol el
+- Beş piyano sesi, MIDI klavye desteği
+- Projeler tarayıcıda saklanır; dosyaya aktarılıp başka bilgisayarda açılır
+
+| Açılış | Adım adım |
+|---|---|
+| ![Solda parça listesi, sağda seçilen parçayı çalan eller](docs/acilis.png) | ![Sıradaki tuş renkli yanıyor ve basılmasını bekliyor](docs/adim.png) |
+
+Tuşlara fareyle de basabilirsin:
+
+![Fareyle basılan tuşlar renkleniyor, üstünde nota adı çıkıyor](docs/fare.gif)
 
 ## Çalıştırma
 
