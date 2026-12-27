@@ -4,7 +4,7 @@
 
 <br>
 
-<a href="https://yusufesan.github.io/piyanoDefteri/"><img src="docs/ac.png" alt="Siteyi aç ve çal" width="220"></a>
+<a href="https://yusufesan.github.io/piyanoDefteri/"><kbd>&nbsp;<br>&nbsp;&nbsp;&nbsp;&nbsp;<b>▶&nbsp;&nbsp;Siteyi aç ve çal</b>&nbsp;&nbsp;&nbsp;&nbsp;<br>&nbsp;</kbd></a>
 
 </div>
 
