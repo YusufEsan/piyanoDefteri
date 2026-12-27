@@ -136,3 +136,15 @@ footer{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;padding:0 14px max
 #opts{inset:8px 8px auto auto;padding:12px;max-height:calc(100% - 16px);overflow:auto}#app{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 }
 @media(max-height:500px) and (max-width:740px){#left:not([hidden])~.lp{display:none}}
+
+/* Kendin çal */
+#free{margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--soft);height:42px}#free:hover{background:var(--line)}#free i,#rgo i{width:12px;height:12px;border-radius:50%;background:var(--L);flex:none}#home header{padding-right:var(--x)}
+#rbar{display:none}#rbar .set{display:flex}.rec #msg{bottom:auto;top:max(12px,env(safe-area-inset-top))}.rec #rbar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 12px;padding:12px 14px max(12px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}.rec #bar2{display:none!important}#rbar h2{font-size:16px;font-weight:700;white-space:nowrap}
+#rgo{display:flex;align-items:center;gap:11px;height:54px;padding:0 24px;border-radius:99px;background:var(--L);color:#fff;font-size:16px}#rgo:hover{background:#bb2c16}#rgo i{background:#fff;width:14px;height:14px;transition:border-radius .2s}.taking #rgo i{border-radius:3px}#rtime{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}.taking #rgo{background:var(--ink)}
+#oct svg{width:19px;height:19px}#oct button{color:var(--ink);padding:0 10px}#oct span{font-size:14px;font-weight:650;color:var(--dim);padding:0 2px}
+@media(max-width:1000px){#home header{padding-right:0}}
+#rbar .seg,#rbar .icon,#oct button,#rgo{flex:none}#rgo{white-space:nowrap}
+@media(max-width:700px){.rec #rbar{grid-template-columns:auto 1fr auto;gap:0 6px;padding-inline:8px}#rgo{justify-self:center}#rbar h2,#oct span{display:none}#rbar .set{gap:4px}#oct button{padding:0 9px;height:40px}#rgo{padding:0 18px;font-size:15px}}
+@media(max-width:380px){#free{font-size:14px;padding:0 10px}#rgo{padding:0 12px;gap:7px;font-size:14px}#oct button{padding:0 5px}}
+@media(max-height:500px) and (max-width:1000px){.rec #rbar{padding-block:6px}#rgo{height:44px}.rec #stage{margin:0}}
+@media(max-width:350px){.uzun{display:none}}

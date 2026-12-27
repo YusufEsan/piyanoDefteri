@@ -1,5 +1,6 @@
 import { unzipSync, strFromU8 } from 'fflate';
 import { parseMusicXML, fromMidi, midiTracks } from './score.js';
+import { sustain } from './kayit.js';
 const decode = u8 => u8[0] === 0xFF && u8[1] === 0xFE ? new TextDecoder('utf-16le').decode(u8) : u8[0] === 0xFE && u8[1] === 0xFF ? new TextDecoder('utf-16be').decode(u8) : new TextDecoder().decode(u8);
 export const helper = () => fetch('api/omr').then(r => r.ok && r.headers.get('x-learnpiano') === '1' ? r.json() : null).catch(() => null);
 
@@ -34,7 +35,10 @@ const kept = new WeakMap();
 export const pageOf = f => kept.get(f);
 export function fromPage(p) { const f = new File([p.xml], p.name + '.musicxml'); kept.set(f, p); done.set(f, p.xml); return f; }
 // Saklanan projeyi yeniden kur
-export async function fromSource(src, title) { const s = src.xml ? parseMusicXML(src.xml) : fromMidi(await midi(src.midi), title, src.pick); s.title = title; s.src = src; return s; }
+export async function fromSource(src, title) {
+  const m = src.xml ? null : await midi(src.midi), s = m ? fromMidi(m, title, src.pick) : parseMusicXML(src.xml); s.title = title; s.src = src;
+  if (src.kayit) { s.warnings = []; s.auto = null; sustain(s.notes, m.tracks.flatMap(t => t.controlChanges[64] ?? []).sort((a, b) => a.time - b.time)); } return s; // kendi kaydı: çalındığı gibi kalır, sol el eklenmez
+}
 export const inOrder = files => [...files].sort((a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true }));
 
 export async function readScore(files, onStatus = () => {}, choose = null, signal) {

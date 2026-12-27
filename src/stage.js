@@ -16,17 +16,21 @@ export class Stage {
   load(score, groups) {
     this.score = score; this.notes = score.notes;
     this.motion = {}; for (const h of 'RL') if (groups[h].length) this.motion[h] = new HandMotion(h, score.notes, groups[h]);
-    this.maxS = Math.max(...this.notes.map(n => n.s));
-    this.short = (score.own ?? this.notes).map(n => n.s).sort((a, b) => a - b)[Math.floor((score.own ?? this.notes).length * .15)]; /* otomatik sol el düşme hızını değiştirmesin */ // kısa notalara etiket sığsın
+    this.maxS = Math.max(0, ...this.notes.map(n => n.s));
+    this.short = (score.own ?? this.notes).map(n => n.s).sort((a, b) => a - b)[Math.floor((score.own ?? this.notes).length * .15)] ?? .4; /* otomatik sol el düşme hızını değiştirmesin */ // kısa notalara etiket sığsın
     this.vw = 0;
     this.byMidi = new Map(); this.notes.forEach(n => { if (!this.byMidi.has(n.m)) this.byMidi.set(n.m, []); this.byMidi.get(n.m).push(n); });
   }
   // Klavye pencereye göre: geniş ekranda en az 4,5, dik telefonda 2 oktav; parçanın bütün notaları sığar, telefonda tek el seçilince yalnız onunkiler
   range(W) {
-    this.vw = W; const tel = W < 700, mine = tel && this.mode !== 'both' ? this.notes.filter(n => n.h === this.mode) : this.notes, w = (mine.length ? mine : this.notes).map(n => white(n.m)), min = tel ? 14 : Math.max(18, Math.min(32, Math.round(W / 28))); this.vm = this.mode; let lo = Math.min(...w) - 1, hi = Math.max(...w) + 1;
+    if (this.free) return this.freeRange(W); this.vw = W; const tel = W < 700, mine = tel && this.mode !== 'both' ? this.notes.filter(n => n.h === this.mode) : this.notes, w = (mine.length ? mine : this.notes).map(n => white(n.m)), min = tel ? 14 : Math.max(18, Math.min(32, Math.round(W / 28))); this.vm = this.mode; let lo = Math.min(...w) - 1, hi = Math.max(...w) + 1;
     while (hi - lo + 1 < min) { lo--; if (hi - lo + 1 < min) hi++; }
     if (lo < 5) { hi += 5 - lo; lo = 5; } if (hi > 56) { lo -= hi - 56; hi = 56; } this.lo = Math.max(5, lo); this.hi = hi;
   }
+  // Serbest çalma: geniş ekranda beş oktav, telefonda iki; shift ile oktav oktav kayar
+  freeRange(W) { this.vw = W; const n = W < 700 ? 15 : W < 1000 ? 29 : 36, c = W < 700 ? 28 : 21; this.lo = Math.max(5, Math.min(57 - n, c + (this.shift ?? 0) * 7)); this.hi = this.lo + n - 1; }
+  slide(d) { const a = this.lo; this.shift = (this.shift ?? 0) + d; this.freeRange(this.vw); if (this.lo === a) this.shift -= d; }
+  reveal(m) { const i = white(m); while (i < this.lo && this.lo > 5) this.lo--; while (i > this.hi && this.hi < 56) this.hi++; } // MIDI klavyede ekranda olmayan tuş
   // Ekrandaki noktanın tuşu
   keyAt(x, y) {
     const k = this.kb; if (!k || y < k.y || y > k.y + k.h) return null; let hit = null;
@@ -41,7 +45,7 @@ export class Stage {
     if (!W || !this.score) return; if (this.vw !== W || W < 700 && this.vm !== this.mode) this.range(W);
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
-    const n = this.hi - this.lo + 1, w = W / n, kh = Math.min(w * 4.1, H * .3), below = this.hands ? Math.min(w * 4.7, H * (H < 420 ? .25 : .31)) : 0;
+    const n = this.hi - this.lo + 1, w = W / n, kh = this.free ? Math.min(w * 5.4, H * .46) : Math.min(w * 4.1, H * .3), below = this.hands ? Math.min(w * 4.7, H * (H < 420 ? .25 : .31)) : 0;
     const y = H - below - kh - w * .16, hy = y - w * .3, X = m => (keyX(m) - this.lo) * w; this.kb = { y, h: kh, w };
     const font = (s, b = 700) => { g.font = `${b} ${s}px "Rethink Sans Variable",system-ui,sans-serif`; };
     const text = (s, x, y, c, z, b) => { font(z, b); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
@@ -72,6 +76,8 @@ export class Stage {
       const nm = this.name(q), z = Math.min(w * .54, 24, bw / (nm.length * .6)), yb = Math.min(y1, hy); if (z > 8.5 && yb - Math.max(y0, 0) > z * 1.15) text(nm, x, yb - z * .72, '#fff', z, 750);
       else if (z <= 8.5) { const v = Math.min(bw * .95, 12.5); if (yb - Math.max(y0, 0) > v * nm.length * .62 + 4) { g.save(); g.translate(x, yb - v * nm.length * .31 - 3); g.rotate(-Math.PI / 2); text(nm, 0, 0, '#fff', v, 750); g.restore(); } } // dar notada ad dikey
     }
+    // serbest çalmada basılan notalar tuştan yukarı yükselir
+    if (this.free) for (const q of this.free) { const p = hy / 3.2, y1 = q.e == null ? hy : hy - (T - q.e) * p, y0 = hy - (T - q.t) * p; if (y1 < 0) continue; const bw = w * (isBlack(q.m) ? .78 : .97), bh = Math.max(6, y1 - y0), x = X(q.m); g.beginPath(); g.roundRect(x - bw / 2, y1 - bh, bw, bh, Math.min(bw * .22, bh / 2)); g.fillStyle = isBlack(q.m) ? (q.h === 'R' ? '#1535a8' : '#9c2210') : COLOR[q.h]; g.fill(); const nm = this.name({ m: q.m, step: null }), z = Math.min(w * .5, 22, bw / (nm.length * .6)); if (z > 6 && bh > z * 1.3) text(nm, x, y1 - bh + z * .78, '#fff', z, 750); }
     g.globalAlpha = 1; g.restore();
     // klavye
     g.fillStyle = C.case; g.fillRect(0, hy, W, y - hy + 1);
@@ -103,6 +109,7 @@ export class Stage {
       g.fillStyle = pr ? (hue(m) === 'R' ? '#1535a8' : '#9c2210') : '#16151a'; g.beginPath(); g.roundRect(x - w * .3, y - 1, w * .6, bh, [0, 0, w * .09, w * .09]); g.fill();
       g.fillStyle = pr ? COLOR[hue(m)] : this.wait?.get(m) ? SOFT[this.wait.get(m)] : this.wrong?.m === m ? '#8b8c9c' : '#3a3944'; g.beginPath(); g.roundRect(x - w * .21, y - 1, w * .42, bh * (.88 + p * .06), [0, 0, w * .08, w * .08]); g.fill();
     }
+    if (this.caps) for (const [m, c] of this.caps) { const x = X(m), b = isBlack(m), r = Math.min(w * .27, 13), Y = y + kh * (b ? .47 : .72); if (x < 0 || x > W || amt(m) > .3) continue; g.fillStyle = b ? '#ffffff2b' : '#e9ebf5'; g.beginPath(); g.roundRect(x - r, Y - r, r * 2, r * 2, r * .4); g.fill(); text(c, x, Y + 1, b ? '#fff' : C.dim, r * 1.15, 700); } // bilgisayar tuşlarının yeri
     g.fillStyle = '#0002'; g.fillRect(0, y, W, w * .09);
     // vuruş anı: çizgide parlama
     for (let i = this.first(T - .3 * sp), e = this.first(T + .001); i < e; i++) { const q = this.notes[i]; if (!this.active(q.h)) continue; const a = 1 - (T - q.t) / sp / .3, x = X(q.m); if (a <= 0) continue;
