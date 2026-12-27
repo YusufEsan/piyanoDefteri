@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piyano öğrenme tasarımları</title>
+<meta name="claude:search" content="Üç canlı piyano öğrenme ekranı tasarımı: nota ve eller, düşen tuşlar, adım adım. Aynı vals üçünde eş zamanlı çalar; hız, ses ve nota adları değiştirilebilir. Altında özellikler ve GitHub Pages uyumu yazar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;700;800&family=Noto+Music&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#16151a;font:17px/1.5 "Rethink Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.in{max-width:1240px;margin:auto;padding:0 20px}
+header{padding:36px 0 28px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0;max-width:66ch}
+section{padding:44px 0 52px}
+#a{background:#e9edf7}#b{background:#3b0f2b;color:#fdeef4}#c{background:#ffcf3d}
+canvas{display:block;width:100%;border-radius:14px;margin:22px 0 24px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+ul{margin:0;padding-left:1.1em}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;margin-top:18px}
+td,th{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid #cfced6;vertical-align:top}
+.bar{position:fixed;inset:auto 0 0;background:#16151a;color:#fff;z-index:5}
+.bar .in{display:flex;gap:10px;align-items:center;padding-block:12px;flex-wrap:wrap}
+button{font:700 16px "Rethink Sans",sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#34323d;color:#fff;cursor:pointer}
+#play{background:#fff;color:#16151a;min-width:92px}
+button:focus-visible,input:focus-visible{outline:3px solid #7ea2ff;outline-offset:2px}
+label{display:flex;align-items:center;gap:10px;margin-left:auto}input{accent-color:#fff;width:150px;height:44px}
+output{min-width:4ch;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.cols{grid-template-columns:1fr;gap:18px}section{padding:32px 0}.in{padding-inline:14px}canvas{border-radius:10px}.bar .in{gap:6px}button{padding:0 8px;font-size:13px}#play{min-width:62px}label{margin:0;width:100%}label input{flex:1}body{padding-bottom:140px}}
+</style></head><body>
+<header><div class="in"><h1>Aynı vals, üç öğrenme ekranı</h1><p>Üçü de canlı ve aynı anda çalıyor. Alttaki çubuktan sesi aç, yavaşlat ya da nota nota ilerle. Sağ ve sol el her ekranda kendi rengini taşıyor.</p></div></header>
+
+<section id="a"><div class="in"><h2>A. Nota ve eller</h2><p>Gerçek nota akar, altında iki el aynı anda çalar. Gönderdiğin ilk örneğe en yakın olan bu.</p>
+<canvas id="ca" role="img" aria-label="Üstte akan nota, altta piyano çalan iki el"></canvas>
+<div class="cols"><div><h3>Neyi gösterir</h3><ul><li>Notanın üstünde parmak numarası, altında adı</li><li>Her notanın altında kaç saniye tutulacağı</li><li>Basılan tuşta boşalan süre halkası</li></ul></div><div><h3>Neyi öğretir</h3><ul><li>Nota okumayı ve çalmayı birlikte</li><li>Elin bir sonraki yere ne zaman kayacağını</li></ul></div><div><h3>Kime uygun</h3><p>Zamanla gerçekten nota okumak isteyene. İlk gün ekranda en çok bilgi burada.</p></div></div></div></section>
+
+<section id="b"><div class="in"><h2>B. Düşen tuşlar</h2><p>Her nota, basılacağı tuşun üstüne iner. Çubuk ne kadar uzunsa tuş o kadar uzun tutulur.</p>
+<canvas id="cb" role="img" aria-label="Tuşlara doğru düşen nota çubukları ve çalan eller"></canvas>
+<div class="cols"><div><h3>Neyi gösterir</h3><ul><li>Hangi tuş, hangi parmak, kaç saniye: hepsi çubuğun üstünde (telefonda süreyi çubuğun boyu gösterir)</li><li>Birkaç vuruş sonrasını önceden</li><li>Üstte küçük nota şeridi</li></ul></div><div><h3>Neyi öğretir</h3><ul><li>Ritmi ve iki elin zamanlamasını</li><li>Hiç nota bilmeden parçayı çalmayı</li></ul></div><div><h3>Kime uygun</h3><p>Hemen çalmak isteyene. Nota okumayı A kadar öğretmez.</p></div></div></div></section>
+
+<section id="c"><div class="in"><h2>C. Adım adım</h2><p>Ekran her el için tek bir cümle söyler: hangi tuş, hangi parmak, kaç saniye. İkinci örneğindeki yakın plan eller burada.</p>
+<canvas id="cc" role="img" aria-label="Her el için büyük talimat kartı ve yakın plan el"></canvas>
+<div class="cols"><div><h3>Neyi gösterir</h3><ul><li>Her elin şu anki ve sıradaki hareketi</li><li>Yakın planda parmak ve bilek duruşu</li><li>Geri sayan tutma süresi</li></ul></div><div><h3>Neyi öğretir</h3><ul><li>Doğru parmakla doğru tuşa basmayı</li><li>Zor yeri kendi hızında, nota nota geçmeyi</li></ul></div><div><h3>Kime uygun</h3><p>Piyanoya ilk kez oturana. Parçanın bütününü görmek A ve B’ye göre zor.</p></div></div></div></section>
+
+<section><div class="in"><h2>GitHub’a koyunca ne çalışır</h2><p>GitHub Pages dosyaları yayınlar ama sunucu kodu çalıştırmaz. Seçtiğin tasarım ne olursa olsun durum aynı:</p>
+<table><thead><tr><th>Özellik</th><th>GitHub Pages’te</th></tr></thead><tbody>
+<tr><td>MusicXML ve MIDI yükleme</td><td>Çalışır, dosya tarayıcıdan çıkmaz</td></tr>
+<tr><td>Eller, parmak numaraları, süreler, ses</td><td>Çalışır</td></tr>
+<tr><td>Hız, tek el, bölüm tekrarı</td><td>Çalışır</td></tr>
+<tr><td>PDF veya fotoğraftan nota okuma</td><td>Tek başına çalışmaz. Bilgisayarındaki yardımcı program ya da ayrı bir sunucu gerekir</td></tr>
+</tbody></table><p style="margin-top:16px">Bu sayfa tasarım önizlemesidir: parça sabittir, dosya yükleme henüz bağlı değildir. Tek el ve bölüm tekrarı seçilen tasarımla birlikte yapılacak.</p></div></section>
+
+<div class="bar"><div class="in"><button id="play">Durdur</button><button id="prev" aria-label="Önceki nota">Önceki</button><button id="next" aria-label="Sonraki nota">Sonraki</button><button id="snd" aria-pressed="false">Sesi aç</button><button id="nm">Do Re Mi</button><label>Hız <input id="sp" type="range" min="30" max="120" step="5" value="70"><output id="so">%70</output></label></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),BPM=100,TR=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],EN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+let names=TR;const nm=m=>names[m%12];
+// --- Parça: Mavi Tuna açılışı, sadeleştirilmiş düzenleme
+const N=[],add=(h,b,d,m,f)=>N.push({h,b,d,m,f});
+[[0,60,1],[1,64,3],[2,67,5],[3,67,5],[5,79,5],[6,79,5],[8,76,3],[9,76,3],[11,60,1],[12,60,1],[13,64,3],[14,67,5],[15,67,5],[17,79,5],[18,79,5],[20,77,4],[21,77,4],[23,59,1],[24,59,1],[25,62,2],[26,69,5],[27,69,5],[29,81,5],[30,81,5],[32,77,3],[33,77,3],[35,59,1],[36,59,1],[37,62,2],[38,69,5],[39,69,5],[41,81,5],[42,81,5],[44,76,2],[45,76,2,3]].forEach(([b,m,f,d])=>add('R',b,d||1,m,f));
+for(let k=1;k<16;k++){const b=k*3,g=k>=6&&k<14;add('L',b,g?1:3,g?43:48,5);if(k<15)for(const j of[1,2]){add('L',b+j,1,g?50:52,g?2:3);add('L',b+j,1,g?53:55,1)}}
+N.sort((x,y)=>x.b-y.b);const LEN=49;
+const onsets=[...new Set(N.map(n=>n.b))];
+const wi=m=>(Math.floor(m/12)-1)*7+[0,0,1,1,2,3,3,4,4,5,5,6][m%12],blk=m=>[1,3,6,8,10].includes(m%12),kx=m=>wi(m)+(blk(m)?1:.5);
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+const OFF={R:{1:-2,2:-1,3:0,4:1,5:2},L:{1:2,2:1,3:0,4:-1,5:-2}};
+const EV={};for(const h of'RL'){const hs=N.filter(n=>n.h==h);EV[h]=[...new Set(hs.map(n=>n.b))].map(b=>{const on=hs.filter(n=>n.b<=b&&n.b+n.d>b);return{b,on,notes:hs.filter(n=>n.b==b),end:Math.max(...on.map(n=>n.b+n.d)),c:on.reduce((s,n)=>s+kx(n.m)-OFF[h][n.f],0)/on.length}})}
+let T=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=.7;
+const secs=d=>(d*60/(BPM*speed)),fs=x=>x.toFixed(1).replace('.',',')+' sn';
+const live=n=>T>=n.b&&T<n.b+n.d-.06;
+function center(h){const E=EV[h];let i=-1;while(i+1<E.length&&E[i+1].b<=T)i++;if(i<0)return E[0].c;if(i==E.length-1)return E[i].c;const a=E[i],n=E[i+1],s=Math.max(a.b+.35,Math.min(a.end,n.b-.75));return mix(a.c,n.c,sm((T-s)/(n.b-.1-s)))}
+function finger(h,f,c){let x=c+OFF[h][f],w=0,note=null;for(const n of N){if(n.h!=h||n.f!=f)continue;const k=live(n)?1:T<n.b?sm(1-(n.b-T)/.6):sm(1-(T-n.b-n.d+.06)/.35);if(k>w){w=k;note=n}}if(note)x=mix(x,kx(note.m),w);return{x,w,on:note&&live(note),note}}
+// --- Çizim yardımcıları
+const F=(g,s,w=700)=>g.font=`${w} ${s}px "Rethink Sans",sans-serif`;
+function rr(g,x,y,w,h,r,c){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill()}
+function txt(g,s,x,y,c,size,w,al='center'){F(g,size,w);g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y)}
+function limb(g,p,r,e,c){g.fillStyle=c;for(let i=0;i<p.length;i++){g.beginPath();g.arc(p[i][0],p[i][1],Math.max(.1,r[i]+e),0,7);g.fill();if(i){const[ax,ay]=p[i-1],[bx,by]=p[i],a=Math.atan2(by-ay,bx-ax)+Math.PI/2,u=Math.cos(a),v=Math.sin(a),q=r[i-1]+e,s=r[i]+e;g.beginPath();g.moveTo(ax+u*q,ay+v*q);g.lineTo(bx+u*s,by+v*s);g.lineTo(bx-u*s,by-v*s);g.lineTo(ax-u*q,ay-v*q);g.fill()}}}
+function keys(g,v,th){const{x,y,w,h,lo,hi}=v;g.fillStyle=th.case;g.fillRect(v.cx,y-w*.45,v.cw,w*.45);const on={};N.forEach(n=>{if(live(n))on[n.m]=n.h});
+ g.save();g.beginPath();g.rect(v.cx,y-w*.5,v.cw,h+w*.6);g.clip();
+ for(let m=12;m<120;m++)if(!blk(m)){const i=wi(m);if(i<lo-1||i>hi+1)continue;const X=x+(i-lo)*w,d=on[m]?3:0;g.fillStyle=th.edge;g.fillRect(X,y,w,h+w*.16);rr(g,X+.7,y+d,w-1.4,h+(d?w*.08:0),[0,0,w*.1,w*.1],on[m]?th[on[m]]:th.white);if(m%12==0&&!on[m])txt(g,nm(m),X+w/2,y+h-w*.3,th.dim,Math.max(9,w*.27),700)}
+ for(let m=12;m<120;m++)if(blk(m)){const i=wi(m);if(i<lo-2||i>hi+1)continue;const X=x+(i+1-lo)*w;rr(g,X-w*.3,y-1,w*.6,h*.61,[0,0,w*.08,w*.08],th.black);rr(g,X-w*.2,y,w*.4,h*.53,[0,0,w*.06,w*.06],th.blackTop)}
+ g.fillStyle='#0003';g.fillRect(v.cx,y,v.cw,Math.max(2,w*.07));g.restore()}
+const shade=document.createElement('canvas');
+function hand(g,h,v,th){const w=v.w,S=v.hs||1,u=w*S,c=center(h),px=q=>v.x+(q-v.lo)*w,sd=h=='R'?1:-1,ty=v.y+v.h*.73,cx=px(c);
+ const ly={1:.95,2:.2,3:0,4:.14,5:.55},R={1:.33,2:.3,3:.31,4:.295,5:.26},tips={},P=[],bob=Math.sin(T*Math.PI/1.5)*u*.03;
+ const wr=[cx+sd*u*.35,ty+u*5.1+bob],el=[wr[0]+sd*u*1.5,v.bottom+u*2];
+ for(let f=2;f<=5;f++){const q=finger(h,f,c),t=[px(q.x),ty+u*(ly[f]*(1-q.w*.45)+(q.on?-.05:.16))+(q.note&&blk(q.note.m)?-v.h*.3*q.w:0)],k=[cx+sd*u*((f-3)*.66+.1),ty+u*(2.25+[0,0,.12,0,.12,.38][f])+bob],mid=[mix(k[0],t[0],.52)+sd*(f-3)*u*.07,mix(k[1],t[1],.55)];tips[f]={t,...q};P.push([[k,mid,t],[u*.38,u*.335,u*R[f]]]);P.push([[k,[wr[0]+sd*(f-3.5)*u*.2,wr[1]]],[u*.42,u*.62]])}
+ {const q=finger(h,1,c),t=[px(q.x),ty+u*(ly[1]*(1-q.w*.35)+(q.on?0:.12))],b=[cx-sd*u*.55,ty+u*3.9+bob],j=[mix(b[0],t[0],.62)-sd*u*.22,mix(b[1],t[1],.5)];tips[1]={t,...q};P.push([[wr,b,j,t],[u*.6,u*.55,u*.4,u*R[1]]])}
+ g.save();g.beginPath();g.rect(v.cx,v.y-w,v.cw,v.bottom-v.y+w);g.clip();
+ {const M=g.getTransform(),k=shade.getContext('2d');shade.width=g.canvas.width;shade.height=g.canvas.height;k.setTransform(M);k.translate(u*.2,u*.24);P.forEach(p=>limb(k,p[0],p[1],0,'#000'));g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.16;g.drawImage(shade,0,0);g.restore()}
+ const arm=[[wr,el],[u*.7,u*1.05]];
+ const all=[arm,...P];const lw=Math.max(1.2,u*.045);
+ all.forEach(p=>limb(g,p[0],p[1],lw,th.ink));all.forEach(p=>limb(g,p[0],p[1],0,th.skin2));
+ g.save();g.translate(-u*.045,-u*.03);all.forEach(p=>limb(g,p[0],p[1],-u*.07,th.skin));g.restore();
+ g.strokeStyle=th.ink;g.lineWidth=lw*.8;g.lineCap='round';
+ for(let f=2;f<=5;f++){const k=P[(f-2)*2][0][0],m=P[(f-2)*2][0][1];g.globalAlpha=.55;for(const e of[0,.13]){g.beginPath();g.moveTo(m[0]-u*.15,m[1]+u*e);g.quadraticCurveTo(m[0],m[1]+u*(e-.07),m[0]+u*.15,m[1]+u*e);g.stroke()}
+  g.beginPath();g.arc(k[0],k[1]+u*.12,u*.2,3.6,5.8);g.stroke();if(f<5){const n=P[(f-1)*2][0][0],X=(k[0]+n[0])/2,Y=Math.max(k[1],n[1]);g.beginPath();g.moveTo(X,Y-u*.42);g.lineTo(X-sd*u*.02,Y+u*.12);g.stroke()}}
+ g.globalAlpha=1;
+ for(let f=1;f<=5;f++){const p=f==1?P[8][0]:P[(f-2)*2][0],t=tips[f].t,o=p[p.length-2],a=Math.atan2(t[1]-o[1],t[0]-o[0]);g.save();g.translate(t[0]+Math.cos(a)*u*.06,t[1]+Math.sin(a)*u*.06);g.rotate(a);g.beginPath();g.ellipse(0,0,u*.17,u*.15,0,0,7);g.fillStyle=th.nail;g.fill();g.lineWidth=lw*.6;g.stroke();g.restore()}
+ const cu=[mix(wr[0],el[0],.16),wr[1]+u*.75],sl=[[cu,el],[u*.95,u*1.35]];limb(g,...sl,lw,th.ink);limb(g,...sl,0,th[h+'s']);limb(g,[[cu[0]-u*.8,cu[1]-u*.62],[cu[0]+u*.8,cu[1]-u*.62]],[u*.2,u*.2],lw,th.ink);limb(g,[[cu[0]-u*.8,cu[1]-u*.62],[cu[0]+u*.8,cu[1]-u*.62]],[u*.2,u*.2],0,th[h+'s']);
+ for(let f=1;f<=5;f++){const q=tips[f];if(!q.on)continue;const r=Math.max(9,u*.36),X=q.t[0],Y=q.t[1]-u*.3-r,k=1-(T-q.note.b)/q.note.d;g.beginPath();g.arc(X,Y,r+Math.max(3,u*.09),0,7);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(X,Y,r+Math.max(2,u*.05),-Math.PI/2,-Math.PI/2+k*6.283);g.strokeStyle=th[h];g.lineWidth=Math.max(3,u*.1);g.stroke();g.beginPath();g.arc(X,Y,r*.86,0,7);g.fillStyle=th[h];g.fill();txt(g,f,X,Y+1,th.on||'#fff',r*1.15,800)}
+ g.restore();return tips}
+function score(g,r,s,bp,th,small){const{x,y,w,h}=r;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=th.paper;g.fillRect(x,y,w,h);
+ const tb=y+s*(small?7.6:8),bt=tb+s*(small?6.6:8.6),bb=bt+4*s,X0=x+s*8.5,ph=X0+Math.min(w*.2,bp*2.2),nx=b=>ph+(b-T)*bp,Y=(m,t)=>t?tb-(wi(m)-30)*s/2:bb-(wi(m)-18)*s/2,L=(a,b,c,d,k=1)=>{g.lineWidth=k;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+ g.strokeStyle=th.line;for(const q of[tb,bb])for(let i=0;i<5;i++)L(x+s,q-i*s,x+w,q-i*s);
+ for(let b=3;b<=48;b+=3){const X=nx(b)-bp*.38;if(X>X0-4)L(X,tb-4*s,X,bb)}
+ g.fillStyle=th.hl;g.fillRect(ph-s*.9,tb-5*s,s*1.8,bb-tb+6.2*s);
+ g.save();g.beginPath();g.rect(X0-s*1.6,y,w,h);g.clip();
+ const ls=Math.max(11,s*1.05),groups={};
+ for(const n of N){const X=nx(n.b);if(X<X0-bp*3-60||X>x+w+60)continue;const t=n.h=='R',yy=Y(n.m,t),on=live(n),col=on?th[n.h]:T>n.b?th.past:th.nink;g.strokeStyle=g.fillStyle=col;const d=wi(n.m);
+  if(t)for(let k=28;k>=d;k-=2)L(X-s*1.05,tb-(k-30)*s/2,X+s*1.05,tb-(k-30)*s/2);if(t)for(let k=40;k<=d;k+=2)L(X-s*1.05,tb-(k-30)*s/2,X+s*1.05,tb-(k-30)*s/2);
+  g.save();g.translate(X,yy);g.rotate(-.35);g.beginPath();g.ellipse(0,0,s*.64,s*.46,0,0,7);if(n.d>=2){g.lineWidth=s*.2;g.stroke()}else g.fill();g.restore();
+  if(n.d==3){g.beginPath();g.arc(X+s*1.05,yy-s*.25,s*.15,0,7);g.fill()}
+  const dn=t?d>=34:n.d==3,e=dn?-1:1;L(X+e*s*.58,yy,X+e*s*.58,yy-e*s*(t?3.2:n.d==3?2.5:1.7),Math.max(1.2,s*.12));
+  const key=n.h+n.b;(groups[key]=groups[key]||{X,t,d:0,on:0,n:[]});const G=groups[key];G.n.push(n);G.d=Math.max(G.d,n.d);G.on|=on;G.col=col}
+ for(const k in groups){const G=groups[k],h=G.t?'R':'L',fy=G.t?tb-s*6.3:bt-s*(small?1.5:1.7);txt(g,G.n.map(n=>n.f).join(' '),G.X,fy,G.on?th[h]:G.col,ls*1.05,800);const ny=(G.t?tb+s*(small?2.3:2.6):bb+s*2.2);
+  txt(g,G.n.map(n=>nm(n.m)).join('+'),G.X,ny,G.col,ls*.95,700);
+  if(!small){const lane=!G.t&&G.d<3?s*.62:0,by=ny+s*1.15+lane,W=G.d*bp-10,p=Math.max(0,Math.min(1,(T-G.n[0].b)/G.d));rr(g,G.X-8,by,W,s*.36,4,th.track);if(p>0)rr(g,G.X-8,by,W*p,s*.36,4,th[h]);txt(g,fs(secs(G.d)),G.X-8,by-lane+s*1.75,G.on?th[h]:th.dim,Math.max(10,s*.9),500,'left')}}
+ g.strokeStyle=g.fillStyle=th.nink;for(const b of[4,7,10,16,19,22,28,31,34,40,43]){const X=nx(b);if(X>X0-20&&X<x+w+20){const Q=(a,b)=>[X+a*s,tb+b*s];g.beginPath();g.moveTo(...Q(-.35,-3.5));g.lineTo(...Q(.42,-2.55));g.quadraticCurveTo(...Q(-.1,-2.1),...Q(.5,-1.35));g.quadraticCurveTo(...Q(-.35,-1.6),...Q(.08,-.6));g.quadraticCurveTo(...Q(-1,-1.2),...Q(-.1,-1.75));g.lineTo(...Q(-.42,-2.2));g.quadraticCurveTo(...Q(.1,-2.75),...Q(-.35,-3.5));g.fill()}}
+ g.restore();g.fillStyle=th.nink;g.font=`${s*4}px "Noto Music"`;g.textAlign='left';g.textBaseline='alphabetic';g.fillText('𝄞',x+s*1.4,tb-s*.05);g.fillText('𝄢',x+s*1.4,bb-s*.05);
+ for(const q of[tb,bb]){txt(g,'3',x+s*5.9,q-s*2.95,th.nink,s*2.5,800);txt(g,'4',x+s*5.9,q-s*.95,th.nink,s*2.5,800)}g.strokeStyle=th.nink;L(x+s,tb-4*s,x+s,bb,1.6);g.restore()}
+// --- Üç ekran
+const skin={skin:'#f3cdb4',skin2:'#dda588',nail:'#fbe6dc',ink:'#33201c'};
+const A={...skin,bg:'#fff',paper:'#fff',line:'#8d8c99',nink:'#16151a',past:'#9b9aa6',dim:'#6b6977',hl:'#e9edf7',track:'#e1e2ea',R:'#2450e6',L:'#d8361e',case:'#24232b',white:'#fff',edge:'#a9a8b3',black:'#16151a',blackTop:'#33323c',Rs:'#b9c8f7',Ls:'#f5b9ae'};
+const B={...skin,bg:'#270819',paper:'#4d1838',line:'#a8718f',nink:'#fdeef4',past:'#a8718f',dim:'#7c5a6c',hl:'#6a2850',track:'#6a2850',R:'#ffb52e',L:'#5fd6c4',on:'#270819',case:'#160310',white:'#fdf4f0',edge:'#a58a96',black:'#1b0612',blackTop:'#40192f',Rs:'#ffd88c',Ls:'#a9e9de'};
+const C={...skin,bg:'#fff7de',paper:'#fff7de',line:'#a3946a',nink:'#1e1a10',past:'#a3946a',dim:'#75683f',hl:'#ffe48f',track:'#f0e2b2',R:'#0b6e8f',L:'#c22f5a',case:'#1e1a10',white:'#fffdf6',edge:'#b8ab86',black:'#1e1a10',blackTop:'#433b28',Rs:'#9fd0de',Ls:'#f0aabf'};
+const LO=wi(41),HI=wi(84);
+function fit(c,hf){const W=c.clientWidth,H=hf(W),d=Math.min(2,devicePixelRatio||1);if(c._w!=W||c._d!=d){c._w=W;c._d=d;c.width=W*d;c.height=H*d;c.style.height=H+'px'}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return[g,W,H]}
+const view=(W,y,H,k=4.2)=>{const w=W/(HI-LO+1);return{x:0,cx:0,cw:W,y,w,h:Math.max(74,w*k),lo:LO,hi:HI,bottom:H,hs:W<600?1.25:1}};
+function drawA(){const[g,W,H]=fit($('ca'),w=>w<600?600:800),s=W<600?9:12.5;g.fillStyle=A.bg;g.fillRect(0,0,W,H);const sh=s*28.4;score(g,{x:0,y:0,w:W,h:sh},s,W<600?58:88,A);g.fillStyle='#eef0f6';g.fillRect(0,sh,W,H-sh);const v=view(W,sh+30,H);keys(g,v,A);hand(g,'L',v,A);hand(g,'R',v,A)}
+function drawB(){const[g,W,H]=fit($('cb'),w=>w<600?640:800),s=W<600?6.5:7.5;g.fillStyle=B.bg;g.fillRect(0,0,W,H);const sh=s*22.4;const v=view(W,H*.6,H,3.9),pb=W<600?62:78,hy=v.y-v.w*.45;
+ g.save();g.beginPath();g.rect(0,sh,W,hy-sh);g.clip();for(let i=LO;i<=HI;i++){if((i-LO)%2){g.fillStyle='#ffffff08';g.fillRect((i-LO)*v.w,sh,v.w,hy)}}
+ for(let b=0;b<=48;b+=3){const Y=hy-(b-T)*pb;g.fillStyle='#ffffff30';g.fillRect(0,Y,W,1)}
+ for(const n of N){const y1=hy-(n.b-T)*pb,hh=n.d*pb-5,y0=y1-hh;if(y1<sh||y0>hy)continue;const bw=v.w*(blk(n.m)?.62:.86),X=(kx(n.m)-LO)*v.w,on=live(n);g.globalAlpha=T>n.b&&!on?.3:1;rr(g,X-bw/2,y0,bw,hh,Math.min(9,bw*.22),B[n.h]);if(on){g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
+  const by=Math.min(y1,hy)-bw*.5;if(by-y0>4){const q=Math.min(bw*.6,24);txt(g,n.f,X,by,B.on,q,800);if(by-y0>q*1.3)txt(g,nm(n.m),X,by-q*1.02,B.on,Math.max(9,q*.68),700);if(W>=600&&by-y0>q*2.1)txt(g,fs(secs(n.d)),X,by-q*1.85,B.on,Math.max(9.5,q*.52),500)}g.globalAlpha=1}
+ g.restore();score(g,{x:0,y:0,w:W,h:sh},s,W<600?46:70,B,true);keys(g,v,B);hand(g,'L',v,B);hand(g,'R',v,B)}
+const cam={},lst=a=>a.map(n=>n.f).join(', ').replace(/, (\d)$/,' ve $1');
+function drawC(){const[g,W,H]=fit($('cc'),w=>w<600?640:790),sml=W<600,s=sml?6.5:7.5;g.fillStyle=C.bg;g.fillRect(0,0,W,H);const sh=s*22.4;score(g,{x:0,y:0,w:W,h:sh},s,sml?46:70,C,true);
+ const pw=W/2,ch=sml?126:170;['L','R'].forEach((h,i)=>{const x=i*pw,E=EV[h];let k=-1;while(k+1<E.length&&E[k+1].b<=T)k++;const e=E[k],on=e?N.filter(n=>n.h==h&&live(n)):[],nxt=E[k+1];
+  g.fillStyle=C[h];g.fillRect(x,sh,pw,ch);const p=sml?12:24,cur=on.length?on:null,say=cur||(nxt&&nxt.notes);
+  txt(g,(h=='R'?'Sağ el':'Sol el')+(cur?', bas ve tut':say?', hazırlan':''),x+p,sh+(sml?17:26),'#fff',sml?12:16,700,'left');
+  if(say){const q=[...say].sort((a,b)=>a.m-b.m),t=q.map(n=>nm(n.m)).join('+');let z=sml?34:64;F(g,z,800);const mw=pw-p*2-(sml?52:104);const tw=g.measureText(t).width;if(tw>mw)z*=mw/tw;g.globalAlpha=cur?1:.6;txt(g,t,x+p,sh+(sml?51:80),'#fff',z,800,'left');g.globalAlpha=1;
+   txt(g,lst(q)+'. parmak',x+p,sh+(sml?84:126),'#fff',sml?13:20,700,'left');
+   const n0=cur?cur.reduce((a,b)=>b.b>=a.b?b:a):q[0],left=cur?(n0.b+n0.d-T)/n0.d:1,r=sml?21:42,X=x+pw-p-r,Yc=sh+(sml?50:78);g.lineWidth=sml?5:9;g.strokeStyle='#ffffff40';g.beginPath();g.arc(X,Yc,r,0,7);g.stroke();g.strokeStyle='#fff';g.beginPath();g.arc(X,Yc,r,-Math.PI/2,-Math.PI/2+left*6.283);g.stroke();txt(g,fs(secs(n0.d)*left).replace(' sn',''),X,Yc,'#fff',sml?14:26,800);txt(g,'saniye',X,Yc+r+(sml?13:19),'#fff',sml?10:14,500)}
+  const nn=cur?nxt:E[k+2];if(nn)txt(g,'Sırada '+nn.notes.map(n=>nm(n.m)).join('+')+(sml?'':', '+lst(nn.notes)+'. parmak'),x+p,sh+(sml?108:152),'#fff',sml?12:16,500,'left');
+  const c=center(h);cam[h]=cam[h]==null||Math.abs(cam[h]-c)>9?c:mix(cam[h],c,.05);const nk=sml?8:9.5,w=pw/nk,lo=cam[h]-nk/2,y=sh+ch+w*.45,v={x:x,cx:x,cw:pw,y,w,h:w*(sml?4.6:3.7),lo,hi:lo+nk,bottom:H,hs:1};keys(g,v,C);
+  hand(g,h,v,C)});g.fillStyle=C.bg;g.fillRect(pw-2,sh,4,H-sh)}
+// --- Ses ve saat
+let ac=null,sound=false,last=null,done=new Set();
+function tone(m,at,d){const f=440*2**((m-69)/12),o=ac.createGain();o.gain.setValueAtTime(0,at);o.gain.linearRampToValueAtTime(.16,at+.006);o.gain.exponentialRampToValueAtTime(.05,at+.35);o.gain.setTargetAtTime(.0001,at+d*.95,.09);o.connect(ac.master);[1,2,3,4].forEach((k,i)=>{const q=ac.createOscillator(),v=ac.createGain();q.frequency.value=f*k*(1+.0004*k*k);v.gain.value=[1,.42,.18,.08][i];q.connect(v).connect(o);q.start(at);q.stop(at+d+.6)})}
+const now=()=>sound?ac.currentTime:performance.now()/1000;
+const vis={ca:1,cb:1,cc:1},DR={ca:drawA,cb:drawB,cc:drawC};
+const io=new IntersectionObserver(es=>es.forEach(e=>vis[e.target.id]=e.isIntersecting),{rootMargin:'120px'});for(const i in DR)io.observe($(i));
+function frame(){const n=now();if(last!=null&&playing){T+=Math.max(0,Math.min(.25,n-last))*BPM*speed/60;if(T>=LEN){T=0;done.clear()}if(sound)N.forEach((q,i)=>{const dt=secs(q.b-T);if(!done.has(i)&&dt<.12&&dt>-.06){done.add(i);tone(q.m,ac.currentTime+Math.max(0,dt),secs(q.d))}})}last=n;for(const i in DR)if(vis[i])DR[i]();requestAnimationFrame(frame)}
+const setP=p=>{playing=p;$('play').textContent=p?'Durdur':'Çal'};setP(playing);
+const jump=b=>{setP(false);T=b+.02;done.clear();N.forEach((q,i)=>{if(q.b<=b)done.add(i);if(sound&&q.b==b)tone(q.m,ac.currentTime,secs(q.d))})};
+$('play').onclick=()=>setP(!playing);
+$('next').onclick=()=>jump(onsets.find(b=>b>T)??0);
+$('prev').onclick=()=>jump([...onsets].reverse().find(b=>b<T-.1)??0);
+$('snd').onclick=async()=>{if(!ac){ac=new AudioContext();ac.master=ac.createDynamicsCompressor();ac.master.connect(ac.destination)}await ac.resume();sound=!sound;last=null;done.clear();N.forEach((q,i)=>{if(q.b<T)done.add(i)});$('snd').textContent=sound?'Sesi kapat':'Sesi aç';$('snd').setAttribute('aria-pressed',sound)};
+$('nm').onclick=()=>{names=names==TR?EN:TR;$('nm').textContent=names==TR?'Do Re Mi':'C D E'};
+$('sp').oninput=e=>{speed=e.target.value/100;$('so').textContent='%'+e.target.value};
+window.__jump=jump;
+Promise.all([document.fonts.load('40px "Noto Music"','𝄞𝄢𝄽'),document.fonts.load('700 16px "Rethink Sans"')]).catch(()=>{}).then(()=>requestAnimationFrame(frame));
+}
+</script></body></html>

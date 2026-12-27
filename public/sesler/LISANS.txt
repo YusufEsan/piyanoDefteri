@@ -1,0 +1,8 @@
+Piyano kayıtları (hepsi kısaltıldı, ses düzeyi eşitlendi, MP3'e çevrildi; scripts/make-piano.py)
+
+kuyruklu/: Salamander Grand Piano V3, Yamaha C5, Alexander Holm. 4., 8. ve 12. basış katmanları.
+  https://github.com/sfzinstruments/SalamanderGrandPiano  Lisans: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+steinway/: Splendid Grand Piano, Steinway, AKAI. PP, MF ve FF katmanları.
+  https://github.com/sfzinstruments/SplendidGrandPiano  Depoda "public domain" olarak yazıyor.
+duvar/: Upright Piano, Knight (duvar piyanosu), Versilian Community Sample Library. İki basış katmanı; sert basışta ikincisi kullanılır.
+  https://github.com/sgossner/VCSL  Lisans: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/

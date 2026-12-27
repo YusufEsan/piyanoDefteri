@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Piyano Defteri</title>
+<meta name="description" content="Notanı yükle; hangi tuşa, hangi parmakla, kaç saniye basacağını ellerle birlikte gör."></head>
+<body class="home">
+<svg hidden><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><path d="M15.500 15.500L20 20"/><circle cx="10.500" cy="10.500" r="6.500"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6 6v12"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path class="f" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M5 9.5v5h3.5L13 18V6L8.500 9.500zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M5 9.5v5h3.5L13 18V6L8.500 9.500zM17 10l4 4M21 10l-4 4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-opts" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.600"/><circle cx="8" cy="16" r="2.600"/></symbol>
+</defs></svg>
+<main id="app">
+<section id="home" class="home-only">
+  <header><b>Piyano Defteri</b></header>
+  <div class="top"><h1>Notanı yükle, eller sana göstersin.</h1>
+    <button id="open"><svg><use href="#i-up"/></svg><span><strong>Nota yükle</strong><small id="kinds"></small></span></button><input id="file" type="file" multiple hidden accept=".xml,.musicxml,.mxl,.mid,.midi,.gp,.gp3,.gp4,.gp5,.gpx,.pdf,.piyano,.learnpiano,image/*"></div>
+  <div class="find"><label><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Parça ya da besteci ara" aria-label="Parça ya da besteci ara" autocomplete="off" spellcheck="false"></label>
+    <div class="seg" id="which" role="group" aria-label="Liste"><button data-v="mine" aria-pressed="false">Projelerim</button><button data-v="ready" aria-pressed="false">Hazır parçalar</button></div></div>
+  <div id="pieces"></div>
+  <div id="io"><span id="count" role="status"></span><button id="exp" class="quiet"><svg><use href="#i-down"/></svg>Projeleri dışa aktar</button><button id="imp" class="quiet"><svg><use href="#i-up"/></svg>İçe aktar</button><input id="impf" type="file" accept=".piyano,.learnpiano" hidden></div>
+</section>
+<div id="strip" class="play-only" aria-hidden="true"></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="Yukarıdan düşen notalar, piyano tuşları ve çalan iki el"></canvas><p id="hint" role="status" hidden></p><div id="now" class="home-only" hidden><span><small>Şu an çalan</small><strong id="nowt"></strong></span><button id="nowgo"><svg><use href="#i-play"/></svg>Bunu çal</button></div></div>
+<footer class="play-only" id="bar2">
+  <input id="seek" type="range" min="-1.2" max="1" step="0.01" value="-1.2" aria-label="Parçadaki yer">
+  <div class="set a"><button id="back" class="icon" aria-label="Parçalara dön" title="Parçalara dön"><svg><use href="#i-back"/></svg></button><h2 id="title"></h2>
+    <div class="seg" role="group" aria-label="Çalışılan el" id="hand"><button data-v="L" aria-pressed="false">Sol</button><button data-v="both" aria-pressed="true">İki el</button><button data-v="R" aria-pressed="false">Sağ</button></div>
+    <div class="num" role="group" aria-label="Hız"><button id="slow" aria-label="Yavaşlat">−</button><label title="Dakikadaki vuruş (BPM)"><input id="bpm" type="text" inputmode="numeric" maxlength="3" aria-label="Hız, BPM"><span>BPM</span></label><button id="fast" aria-label="Hızlandır">+</button><button id="own" aria-label="Parçanın kendi hızına dön">%100</button></div></div>
+  <div class="go"><button id="prev" class="icon" aria-label="Önceki nota"><svg><use href="#i-prev"/></svg></button><button id="play" aria-label="Çal"><svg><use href="#i-play"/></svg></button><button id="next" class="icon" aria-label="Sonraki nota"><svg><use href="#i-next"/></svg></button></div>
+  <div class="set b"><button id="left" class="quiet" aria-pressed="false" title="Sol eli olmayan parçaya uyumlu sol el ekler" hidden><span>Otomatik sol el</span></button><div class="lp"><button id="loop" class="quiet" aria-pressed="false"><svg><use href="#i-loop"/></svg>Tekrarla</button><span id="range" hidden><select id="from" aria-label="İlk ölçü"></select>–<select id="to" aria-label="Son ölçü"></select></span></div>
+    <div class="seg" role="group" aria-label="Çalışma biçimi" id="mode"><button data-v="flow" aria-pressed="true">Akış</button><button data-v="step" aria-pressed="false">Adım adım</button></div>
+    <button id="mkey" class="quiet" title="MIDI klavye sesi" hidden><span id="mkeyt"></span></button><button id="sound" class="icon" aria-label="Sesi kapat" title="Ses"><svg><use href="#i-sound"/></svg></button><button id="more" class="icon" popovertarget="opts" aria-label="Ses ve nota adı ayarları" title="Ayarlar"><svg><use href="#i-opts"/></svg></button></div>
+</footer>
+<div id="opts" popover><label>Piyano sesi<select id="tone"></select></label><label>Otomatik sol el<select id="style"><option value="oto">Otomatik</option><option value="duygusal">Duygusal</option><option value="akici">Akıcı</option><option value="ritimli">Ritimli</option><option value="sade">Sade</option></select></label><div class="line">MIDI klavye<button id="mbtn">Bağla</button></div><div class="line" id="mline" hidden>Klavye sesi<span class="seg" id="msrc" role="group" aria-label="Klavye sesi"><button data-v="site">Siteden</button><button data-v="own">Klavyemden</button></span></div><div class="line">Nota adları<button id="names" aria-label="Nota adlarını değiştir">Do Re Mi</button></div></div>
+</main>
+<div id="msg" role="status" hidden><span id="msgt"></span><button id="msgu" hidden>Geri al</button><button id="msgx">Kapat</button></div>
+<dialog id="load" aria-labelledby="loadt"><div class="desk" aria-hidden="true"><div class="paper"><div id="page"></div><b></b></div></div>
+<div class="info"><h2 id="loadt" role="status"></h2><p id="loadf"></p><div class="bar"><i id="bar"></i></div><p id="loads"></p><div id="tabs" aria-hidden="true"></div><p id="loadn">Bitince Projelerim’e kaydedilir. Bir dahaki sefere beklemeden açılır.</p><button id="stop" class="quiet">Vazgeç</button></div></dialog>
+<dialog id="tray" aria-labelledby="trayh"><form id="trayf"><h2 id="trayh">Şarkının sayfaları</h2><p>Bütün sayfaları ekle ve sırasına diz. Sürükleyebilir, ekran görüntüsünü doğrudan yapıştırabilirsin.</p><ol id="trayl"></ol><p id="traye" role="alert" hidden></p>
+<div class="end"><label>Şarkının adı<input id="trayn" maxlength="120" autocomplete="off"></label><button type="button" id="trayx">Vazgeç</button><button class="ok" id="trayok"></button></div></form></dialog>
+<dialog id="parts"><form method="dialog"><h2>Hangi partileri çalacaksın?</h2><p>Bu dosyada birden çok çalgı var.</p><label>Sağ el<select id="pR"></select></label><label>Sol el<select id="pL"></select></label><button class="ok" value="ok">Partileri aç</button></form></dialog>
+<div id="drop">Notayı buraya bırak</div><script type="module" src="/src/main.js"></script></body></html>

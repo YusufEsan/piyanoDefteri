@@ -1,0 +1,4 @@
+import { test, expect } from 'vitest'; import { touch } from '../src/touch.js';
+const M = [{ t: 0 }, { t: 2 }], n = (h, m, t, v) => ({ h, m, t, s: .5, v });
+test('ezgi eşlikten güçlü, akorun üst sesi önde, sonuç hep aynı', () => { const mk = () => [n('L', 48, 1), n('R', 60, 1), n('R', 67, 1), n('R', 65, 2)], a = touch(mk(), M), b = touch(mk(), M); expect(a.map(x => x.vel)).toEqual(b.map(x => x.vel)); expect(a[2].vel).toBeGreaterThan(a[1].vel); expect(a[1].vel).toBeGreaterThan(a[0].vel); expect(a.every(x => x.vel > .3 && x.vel < .8)).toBe(true); });
+test('MIDI vuruşları korunur, hepsi aynıysa yorumlanır', () => { expect(touch([n('R', 60, 0, .3), n('R', 62, 1, .9)], M).map(x => x.vel)).toEqual([.3, .9]); const f = touch([n('L', 48, 1, .8), n('R', 72, 1, .8)], M); expect(f[1].vel).toBeGreaterThan(f[0].vel); });
