@@ -242,7 +242,7 @@ function key(m, vel, at) { // vel: vuruş gücü; at: farenin değdiği yer
 let midi = null, keys = [], loud = true, bySite = store.get('midises') !== 'klavye';
 function hush() {
   const own = keys.length && !bySite; piano.on = loud && !own; if (!piano.on) piano.silence(); icon($('sound'), piano.on ? 'sound' : 'mute', piano.on ? 'Sesi kapat' : 'Sesi aç');
-  $('mkey').hidden = $('mline').hidden = !keys.length; press($('msrc'), own ? 'own' : 'site'); $('mkeyt').textContent = own ? 'Ses klavyemden' : 'Ses siteden'; $('mbtn').textContent = keys[0] ?? 'Bağla'; $('mbtn').disabled = !!keys.length;
+  $('mkey').hidden = $('mline').hidden = !keys.length; press($('msrc'), own ? 'own' : 'site'); $('mkeyt').textContent = own ? 'Ses klavyemden' : 'Ses siteden'; $('mkeyt').dataset.kisa = own ? 'Klavyemden' : 'Siteden'; $('mbtn').textContent = keys[0] ?? 'Bağla'; $('mbtn').disabled = !!keys.length;
 }
 function source(site) { bySite = site; store.set('midises', site ? 'site' : 'klavye'); if (site) loud = true; hush(); if (site) wide(); }
 const wide = () => { if (keys.length && piano.on) tune(); };
@@ -320,6 +320,13 @@ addEventListener('drop', e => { e.preventDefault(); document.body.classList.remo
 addEventListener('click', e => { if (e.detail) e.target.closest('button,#seek')?.blur(); });
 addEventListener('keydown', e => { if (home || wait || $('parts').open || $('tray').open || e.target.closest('select,button,#bpm') || (e.target.id === 'seek' && e.code !== 'Space')) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) hold ? pass() : toggle(); } if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 if (import.meta.env.DEV) window.__lp = { seek: t => { setPlay(false); seek(t); }, get S() { return S; }, get T() { return T; }, get hold() { return hold; }, stage, strip, piano, Piano, SOUNDS };
+// Alt çubuk: çal düğmesi ortada kalacak kadar sadeleşir; en sade hâlde de sığmazsa MIDI düğmesi ayarlara kalır
+function fit() {
+  const f = $('bar2'), L = ['nt', 'k1', 'k2', 'k3', 'k4']; f.classList.remove(...L); if (!f.clientWidth || !matchMedia('(min-width:1001px)').matches) return;
+  const over = () => f.scrollWidth > f.clientWidth, off = () => { const g = f.querySelector('.go'); return over() || Math.abs(g.offsetLeft + g.offsetWidth / 2 - f.clientWidth / 2) > 3; };
+  for (const k of ['k1', 'k2', 'k3']) { if (!off()) break; f.classList.add(k); } if (over()) f.classList.add('k4'); if ($('title').offsetWidth < 80) f.classList.add('nt');
+}
+new ResizeObserver(fit).observe($('bar2')); new MutationObserver(fit).observe($('bar2'), { subtree: true, attributeFilter: ['hidden'], characterData: true, childList: true }); document.fonts?.ready.then(fit);
 library(); requestAnimationFrame(frame);
 if (sessionStorage.getItem('okuma')) { sessionStorage.removeItem('okuma'); say('Okurken cihazın belleği yetmedi ve sayfa yenilendi. Öteki uygulamaları kapatıp sayfaları tek tek dene ya da bilgisayarda okutup projeyi buraya aktar.', true); }
 // Çok çekirdekli okuma için sayfa yalıtımlı açılmalı: ilk gelişte, hiçbir şeye dokunulmadan bir kez yenilenir
