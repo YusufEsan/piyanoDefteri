@@ -58,5 +58,5 @@ export class Piano {
     o.gain.setValueAtTime(0, at); o.gain.linearRampToValueAtTime(.1 * vol, at + .004); o.gain.setTargetAtTime(.0001, at + .004, decay * .6); o.gain.setTargetAtTime(.00001, at + dur, .07); o.connect(this.bus);
     return this.keep({ o, os: [1, 2, 3, 4].map((k, i) => { const q = ac.createOscillator(), v = ac.createGain(); q.frequency.value = f * k * Math.sqrt(1 + .0004 * k * k); v.gain.value = [1, .4, .15, .06][i]; q.connect(v).connect(o); q.start(at); q.stop(end); return q; }) });
   }
-  silence() { if (!this.ac) return; const t = this.ac.currentTime; for (const { o, os } of this.voices) { o.gain.cancelScheduledValues(t); o.gain.setTargetAtTime(0, t, .03); os.forEach(q => { try { q.stop(t + .2); } catch {} }); } this.voices.clear(); this.live.clear(); }
+  silence(h) { if (!this.ac) return; const t = this.ac.currentTime; for (const V of [...this.voices]) { const { o, os } = V; if (h && V.h !== h) continue; this.voices.delete(V); o.gain.cancelScheduledValues(t); o.gain.setTargetAtTime(0, t, .03); os.forEach(q => { try { q.stop(t + .2); } catch {} }); } if (!h) this.live.clear(); }
 }

@@ -1,64 +1,90 @@
-# Piyano Defteri
+<div align="center">
 
-Hiç piyano bilmeyenler için: notanı yükle; hangi tuşa, hangi parmakla, kaç saniye basacağını iki elle birlikte gör.
+<a href="https://yusufesan.github.io/piyanoDefteri/"><img src="docs/kapak.png" alt="Piyano Defteri. Notanı yükle, eller sana göstersin." width="100%"></a>
 
-**Site:** https://yusufesan.github.io/piyanoDefteri/
+<br>
 
-![Notalar yukarıdan akarken iki el Mavi Tuna'yı çalıyor](docs/calma.gif)
+<a href="https://yusufesan.github.io/piyanoDefteri/"><img src="docs/ac.png" alt="Siteyi aç ve çal" width="220"></a>
 
-## Neler var
+</div>
 
-- 81 hazır parça, arama ve kendi notanı yükleme (MusicXML, MIDI; bilgisayarında PDF ve fotoğraf)
-- Her nota için parmak numarası ve kalan süre
-- Akış ve adım adım çalışma, ayarlanabilir hız, ölçü tekrarı
-- Sol eli olmayan parçaya otomatik sol el
-- Beş piyano sesi, MIDI klavye desteği
-- Projeler tarayıcıda saklanır; dosyaya aktarılıp başka bilgisayarda açılır
+Hiç piyano bilmiyorsan bile çalabilirsin. Notalar yukarıdan akar, iki el hangi tuşa **hangi parmakla** ve **kaç saniye** basacağını gösterir.
 
-| Açılış | Adım adım |
-|---|---|
-| ![Solda parça listesi, sağda seçilen parçayı çalan eller](docs/acilis.png) | ![Sıradaki tuş renkli yanıyor ve basılmasını bekliyor](docs/adim.png) |
+<div align="center">
+<img src="docs/calma.gif" alt="Notalar yukarıdan akarken iki el Für Elise çalıyor" width="100%">
+</div>
 
-Tuşlara fareyle de basabilirsin:
+## Kendi hızında öğren
 
-![Fareyle basılan tuşlar renkleniyor, üstünde nota adı çıkıyor](docs/fare.gif)
+Adım adım modunda parça her notada durur ve seni bekler. Renkli tuşa bas, sıradakine geçsin. Fareyle, boşluk çubuğuyla ya da bağladığın gerçek klavyeyle.
 
-## Çalıştırma
+<div align="center">
+<img src="docs/adim.gif" alt="Adım adım modunda renkli tuşa basıldıkça parça ilerliyor" width="100%">
+</div>
+
+## Neler yapabilir
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/parmak.png" alt="Basılan tuşların üstünde parmak numarası ve kalan süre">
+<h3>Doğru parmak, doğru süre</h3>
+Basılan her tuşta parmak numarası ve tuşu daha kaç saniye tutacağın yazar.
+</td>
+<td width="50%" valign="top">
+<img src="docs/liste.png" alt="Besteciye göre arama yapılmış parça listesi">
+<h3>81 hazır parça</h3>
+Beş parmak alıştırmasından Ay Işığı'na. Parça ya da besteci adıyla ara, üstüne gel, eller çalsın.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/solel.png" alt="Yalnız ezgisi olan parçaya eklenmiş sol el">
+<h3>Eksik sol eli tamamlar</h3>
+Notada yalnız ezgi varsa ona uyan bir sol el yazar. Duygusal, akıcı, ritimli ya da sade.
+</td>
+<td width="50%" valign="top">
+<img src="docs/ses.png" alt="Piyano sesi ve MIDI klavye ayarları">
+<h3>Gerçek piyano sesi</h3>
+Yamaha, Steinway ve duvar piyanosu kayıtları. Kendi klavyeni bağlayıp siteyi susturabilirsin.
+</td>
+</tr>
+</table>
+
+## Kendi notanı yükle
+
+| Dosya | Sitede | Bilgisayarında |
+|:--|:-:|:-:|
+| MusicXML, MXL, MIDI | ✅ | ✅ |
+| PDF, fotoğraf, ekran görüntüsü | | ✅ |
+
+Yüklediklerin yalnız senin tarayıcında durur, hiçbir yere gönderilmez. Tek dosyaya aktarıp başka bilgisayarda açabilirsin.
+
+## Bilgisayarında çalıştır
 
 ```bash
+git clone https://github.com/YusufEsan/piyanoDefteri.git
+cd piyanoDefteri
 npm install
 npm start
 ```
 
-Sonra http://localhost:5173 adresini aç.
+Sonra `http://localhost:5173` adresini aç. PDF ve fotoğraf okumak için bir kez `npm run kur` çalıştır (Mac, [`uv`](https://docs.astral.sh/uv/) gerekir).
 
-PDF ve fotoğraf okumak için bir kez (Mac, `uv` gerekir):
+<details>
+<summary><b>Kısayollar</b></summary>
+<br>
 
-```bash
-npm run kur
-```
+| Tuş | Ne yapar |
+|:--|:--|
+| <kbd>Boşluk</kbd> | Çalar, durdurur. Adım adım modunda sıradaki notaya geçer |
+| <kbd>→</kbd> <kbd>←</kbd> | Nota nota ilerler, geri gelir |
 
-## Çalışma biçimleri
+</details>
 
-- **Akış:** parça seçtiğin hızda akar.
-- **Adım adım:** her notada durur; renkli tuşa, boşluk çubuğuna ya da bağlı MIDI piyanoda doğru tuşa basınca devam eder.
-- **BPM:** hızı − ve + ile ya da sayıyı yazarak ayarla (20–300). Yüzdeye basınca parçanın kendi hızına döner.
-- Klavye: boşluk çal/durdur, sağ ve sol ok nota nota ilerler.
-
-## Dosya türleri
-
-| Tür | Bilgisayarında | GitHub Pages |
-|---|---|---|
-| MusicXML, MXL, MIDI | çalışır | çalışır |
-| PDF, fotoğraf | `npm run kur` sonrası çalışır | çalışmaz (sunucu gerekir) |
-
-Uzun parçada birkaç ekran görüntüsünü birlikte seçebilirsin; dosya adına göre sıralanıp birleşir. Koyu zeminli görüntüler de okunur.
-
-## GitHub Pages
-
-Depoyu `main` dalına gönder, sonra depo ayarlarında Pages › Source › **GitHub Actions** seç. Yayını `.github/workflows/pages.yml` yapar.
-
-## Bilinmesi gerekenler
+<details>
+<summary><b>Nasıl çalışıyor</b></summary>
+<br>
 
 - Dosyada parmak numarası varsa o kullanılır, yoksa hesaplanır (`src/fingering.js`).
 - Süsleme notaları ve D.C. / D.S. dönüşleri çalınmaz; uygulama bunu söyler.
@@ -66,6 +92,23 @@ Depoyu `main` dalına gönder, sonra depo ayarlarında Pages › Source › **Gi
 - Çok sayfalı şarkı: görüntü, PDF ve MusicXML sayfaları eklenir, sıralanır, tek parça olarak okunur. Kayıtlı projeye + ile sonradan sayfa eklenir.
 - Projelerim: yüklenen notalar, kaldığın yer, hız ve el seçimi yalnızca o tarayıcıda (IndexedDB) saklanır; site verisi silinirse gider. “Projeleri dışa aktar” hepsini tek `.piyano` dosyasına koyar, “İçe aktar” geri alır (`src/backup.js`).
 - Hazır parçalar: telifi bitmiş 81 ezgi ve alıştırma; `scripts/songs.mjs` ve `songs2.mjs` içinde yazılı, `node scripts/make-samples.mjs` üretir. Çoğu kısa ya da kolaylaştırılmış düzenlemedir.
-- Piyano sesleri: Salamander (Yamaha C5), Splendid (Steinway) ve VCSL Knight (duvar piyanosu); kuyruklular üç, duvar piyanosu iki basış gücünde kayıtlı. Vuruş gücünü `src/touch.js` seçer, dosyaları `scripts/make-piano.py` üretir. Lisanslar: `public/sesler/LISANS.txt`.
 - MIDI klavye: ayarlardaki “Bağla” ile bağlanır (Chrome ya da Edge). “Ses siteden / Ses klavyemden” düğmesi sitenin sesini açar ya da susturur; tuş gücü ve pedal da işlenir.
+
+</details>
+
+<details>
+<summary><b>Kendi kopyanı yayınla</b></summary>
+<br>
+
+Depoyu `main` dalına gönder, sonra depo ayarlarında Pages › Source › **GitHub Actions** seç. Yayını `.github/workflows/pages.yml` yapar.
+
+</details>
+
+<details>
+<summary><b>Kullanılan kaynaklar ve lisanslar</b></summary>
+<br>
+
+- Piyano sesleri: Salamander (Yamaha C5), Splendid (Steinway) ve VCSL Knight (duvar piyanosu); kuyruklular üç, duvar piyanosu iki basış gücünde kayıtlı. Vuruş gücünü `src/touch.js` seçer, dosyaları `scripts/make-piano.py` üretir. Lisanslar: `public/sesler/LISANS.txt`.
 - Nota çizimi: Verovio (LGPL-3.0). PDF okuma: homr (AGPL-3.0, ayrı program). El çizimi Gemini ile üretildi (`art/hand-source.png`).
+
+</details>

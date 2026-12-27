@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Piyano Defteri</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="./ikon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./ikon-180.png"><title>Piyano Defteri</title>
 <meta name="description" content="Notanı yükle; hangi tuşa, hangi parmakla, kaç saniye basacağını ellerle birlikte gör."></head>
 <body class="home">
 <svg hidden><defs>
@@ -22,7 +22,7 @@
 </defs></svg>
 <main id="app">
 <section id="home" class="home-only">
-  <header><b>Piyano Defteri</b></header>
+  <header><img src="./ikon.svg" alt="" width="34" height="34"><b>Piyano Defteri</b></header>
   <div class="top"><h1>Notanı yükle, eller sana göstersin.</h1>
     <button id="open"><svg><use href="#i-up"/></svg><span><strong>Nota yükle</strong><small id="kinds"></small></span></button><input id="file" type="file" multiple hidden accept=".xml,.musicxml,.mxl,.mid,.midi,.gp,.gp3,.gp4,.gp5,.gpx,.pdf,.piyano,.learnpiano,image/*"></div>
   <div class="find"><label><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Parça ya da besteci ara" aria-label="Parça ya da besteci ara" autocomplete="off" spellcheck="false"></label>

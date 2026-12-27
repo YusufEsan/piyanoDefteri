@@ -19,30 +19,38 @@ const icon = (b, n, label) => { b.querySelector('use').setAttribute('href', '#i-
 const press = (box, v) => all('button', box).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
 
 let undo = null, cur = null; // geri alma işi; açık proje
-// Bilgi kutusu okunacak kadar durup kapanır; üstüne gelince bekler, hatalar elle kapatılır
+// Bilgi kutusu okunacak kadar durup kapanır; çalma başlayınca da çekilir, hatalar elle kapatılır
 let fade = 0, stay = 0;
 const arm = () => { clearTimeout(fade); if (stay) fade = setTimeout(() => say(''), stay); };
-const say = (m, bad, back = null) => { undo = back; $('msgu').hidden = !back; $('msg').hidden = !m; $('msgt').textContent = m || ''; $('msg').classList.toggle('bad', !!bad); stay = m && !bad ? Math.max(back ? 8000 : 4000, Math.min(12000, 2500 + m.length * 50)) : 0; arm(); };
-$('msg').onpointerenter = $('msg').onfocusin = () => clearTimeout(fade); $('msg').onpointerleave = $('msg').onfocusout = arm;
-function setPlay(p) { playing = p; document.body.classList.toggle('playing', p); icon($('play'), p ? 'pause' : 'play', p ? 'Durdur' : 'Çal'); if (!p) { piano.silence(); release(); } last = performance.now(); wake(); }
+const say = (m, bad, back = null) => { undo = back; $('msgu').hidden = !back; $('msg').hidden = !m; $('msgt').textContent = m || ''; $('msg').classList.toggle('bad', !!bad); stay = m && !bad ? back ? 8000 : Math.max(3500, Math.min(6500, 1800 + m.length * 38)) : 0; arm(); };
+$('msg').onpointerenter = arm; // üstüne gelince süre baştan başlar, ama kutu yine kendi kapanır
+function setPlay(p) { if (p && stay && !undo) say(''); playing = p; document.body.classList.toggle('playing', p); icon($('play'), p ? 'pause' : 'play', p ? 'Durdur' : 'Çal'); if (!p) { piano.silence(); release(); } last = performance.now(); wake(); }
 function release() { hold = null; stage.wait = null; stage.down.clear(); $('hint').hidden = true; }
 function seek(t) { T = t; done = t - .001; release(); piano.silence(); next = S.notes.findIndex(n => n.t >= T - .001); if (next < 0) next = S.notes.length; }
 function group() { steps = []; for (const n of S.notes) if (stage.active(n.h)) { const g = steps.at(-1); if (g && n.t - g.t < .03) g.n.push(n); else steps.push({ t: n.t, n: [n] }); } }
 function show(score) { S = score; stage.load(S, S.groups ??= assignFingers(S.notes)); group(); }
 // Otomatik sol el: parçanın kendi notaları S.own'da durur, açılınca eşlik onlara karışır
+function version(style) { return S.auto[style] ??= (() => { const notes = [...S.own, ...leftHand(S, S.own, style)].sort((a, b) => a.t - b.t || a.m - b.m); touch(notes, S.measures); return { notes, groups: assignFingers(notes) }; })(); }
 function setLeft(on) {
-  if (!S.auto) return; S.left = on; const v = S.auto[on ? 'on' : 'off'] ??= (() => { const notes = [...S.own, ...leftHand(S, S.own, S.style === 'oto' ? S.mood : S.style)].sort((a, b) => a.t - b.t || a.m - b.m); return { notes, groups: assignFingers(notes) }; })();
+  if (!S.auto) return; S.left = on; const v = on ? version(S.style === 'oto' ? S.mood : S.style) : S.auto.off;
   S.notes = v.notes; S.groups = v.groups; show(S); $('left').setAttribute('aria-pressed', on); tune();
 }
+// Stil çalarken değişince melodi kesilmez; yeni sol el olduğu yerden hemen girer
+function restyle() {
+  if (!playing || stepping) { piano.silence(); setLeft(true); return seek(hold ? hold.t - .01 : T); }
+  const sent = S.notes[next - 1]?.t ?? -1e9; piano.silence('L'); setLeft(true); next = S.notes.findIndex(n => n.t > sent); if (next < 0) next = S.notes.length;
+  for (const n of S.notes) if (n.h === 'L' && n.t <= Math.max(T, sent) && n.t + n.s - T > .12) sound(n);
+}
+const sound = n => { if (!stage.active(n.h) || loop && n.t >= S.measures[loop[1]].end - .001) return; const late = Math.max(0, T - n.t), V = piano.play(n.m, (n.t - T) / speed, ((n.ring ?? n.s) - late) / speed, n.vol ?? 1, n.vel); if (V) V.h = n.h; };
 async function use(score, p = null, fresh = true) {
   setPlay(false); keep(); cur = p; home = false; document.body.classList.remove('home', 'nostrip'); show(score);
   S.own ??= S.notes; if (S.auto === undefined) S.auto = needsLeft(S, S.own) ? { off: { notes: S.own, groups: S.groups } } : null;
-  S.mood = S.auto ? mood(S, S.own) : 'akici'; $('style').options[0].textContent = `Otomatik (${S.mood === 'duygusal' ? 'Duygusal' : 'Akıcı'})`; S.style = p?.eslik ?? (p?.style !== 'akici' ? p?.style : null) ?? store.get('eslik') ?? 'oto'; if (S.auto) delete S.auto.on; /* eski kayıtlardaki 'akici' seçim değil varsayılandı */ $('style').value = S.style; $('left').hidden = !S.auto; const added = S.auto && (p?.left ?? S.left ?? true); if (S.auto) setLeft(added);
+  S.mood = S.auto ? mood(S, S.own) : 'akici'; $('style').options[0].textContent = `Otomatik (${S.mood === 'duygusal' ? 'Duygusal' : 'Akıcı'})`; S.style = p?.eslik ?? (p?.style !== 'akici' ? p?.style : null) ?? store.get('eslik') ?? 'oto'; /* eski kayıtlardaki 'akici' seçim değil varsayılandı */ $('style').value = S.style; $('style').disabled = !S.auto; $('style').title = S.auto ? '' : 'Bu parçanın kendi sol eli var'; $('left').hidden = !S.auto; const added = S.auto && (p?.left ?? S.left ?? true); if (S.auto) setLeft(added);
   $('title').textContent = S.title || 'Adsız parça'; document.title = (S.title || 'Adsız parça') + ' – Piyano Defteri';
   tune();
   $('seek').max = S.end; for (const i of ['from', 'to']) $(i).replaceChildren(...S.measures.map((m, k) => new Option(m.num, k)));
   loop = null; $('loop').setAttribute('aria-pressed', 'false'); $('range').hidden = true;
-  speed = 1; setBpm(base()); seek(-LEAD); if (p) resume(p); say(!fresh ? '' : [...S.warnings, added ? 'Bu parçada sol el yoktu; melodiye uyan bir sol el eklendi, alttan kapatabilirsin.' : '', S.own.some(n => n.moved) ? 'Tek ele sığmayan akorlar iki ele paylaştırıldı.' : ''].filter(Boolean).join(' '));
+  speed = 1; setBpm(base()); seek(-LEAD); if (p) resume(p); say(!fresh ? '' : [...S.warnings, added ? 'Sol el otomatik eklendi, alttan kapatabilirsin.' : '', S.own.some(n => n.moved) ? 'Tek ele sığmayan akorlar iki ele paylaştırıldı.' : ''].filter(Boolean).join(' '));
   const ok = await strip.load(S, COLOR).catch(e => { console.error(e); return false; }); if (S === score) document.body.classList.toggle('nostrip', !ok);
 }
 // Kaldığın yer: konum, hız, el ve tekrar aralığı projede durur
@@ -253,7 +261,7 @@ function frame(now) {
     const g = stepping && steps.find(g => g.t > done + .001);
     if (g && T >= g.t - PRE * speed && !(loop && g.t >= end - .001)) stop(g);
     else if (T >= end) { if (loop) seek(S.measures[loop[0]].t); else { setPlay(false); seek(-LEAD); } }
-    if (!stepping) while (playing && next < S.notes.length && S.notes[next].t <= T + AHEAD * speed) { const n = S.notes[next++]; if (stage.active(n.h) && !(loop && n.t >= S.measures[loop[1]].end - .001)) piano.play(n.m, (n.t - T) / speed, (n.ring ?? n.s) / speed, n.vol ?? 1, n.vel); }
+    if (!stepping) while (playing && next < S.notes.length && S.notes[next].t <= T + AHEAD * speed) sound(S.notes[next++]);
   }
   stage.draw(T, speed);
   strip.draw(T, S.notes.slice(stage.first(T - stage.maxS), stage.first(T + .001)).filter(n => T < n.t + n.s && stage.active(n.h)));
@@ -283,7 +291,8 @@ $('tone').onchange = async e => { // seçince kısa örnek; çalarken müziği k
   piano.silence(); [60, 64, 67, 72].forEach((m, i) => { piano.play(m, i * .22, 2 - i * .22); setTimeout(() => { stage.press(m, 'R'); setTimeout(() => stage.lift(m), 380); }, i * 220); });
 };
 $('left').onclick = () => { piano.silence(); setLeft(!S.left); seek(hold ? hold.t - .01 : T); };
-$('style').value = store.get('eslik') || 'oto'; $('style').onchange = e => { store.set('eslik', e.target.value); e.target.blur(); if (S && !home) S.style = e.target.value; if (!home && S?.auto) { delete S.auto.on; if (S.left) { piano.silence(); setLeft(true); seek(hold ? hold.t - .01 : T); } } };
+$('style').value = store.get('eslik') || 'oto'; $('style').onchange = e => { store.set('eslik', e.target.value); e.target.blur(); if (S && !home) S.style = e.target.value; if (!home && S?.auto) restyle(); };
+$('opts').addEventListener('toggle', e => { if (e.newState === 'open' && !home && S?.auto) piano.load(['duygusal', 'akici', 'ritimli', 'sade'].flatMap(k => version(k).notes).map(n => [n.m, n.vel])); }); // bütün stillerin sesleri hazır olsun
 $('names').onclick = () => { stage.latin = !stage.latin; $('names').textContent = stage.latin ? 'C D E' : 'Do Re Mi'; };
 $('sound').onclick = () => { if (loud && !piano.on) return source(true); loud = !loud; hush(); };
 const setLoop = () => { const a = +$('from').value, b = +$('to').value, on = $('loop').getAttribute('aria-pressed') === 'true'; $('range').hidden = !on; loop = on ? [Math.min(a, b), Math.max(a, b)] : null; if (loop) seek(S.measures[loop[0]].t); };

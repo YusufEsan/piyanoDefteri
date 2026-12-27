@@ -50,17 +50,17 @@ export function rigPose(mo, T, sp, v) {
     px = q => v.x + (q - v.lo) * u;
   const dip = Math.max(0, ...all.map(q => q.on ? Math.exp(-q.hit * 9) : 0)), lift = Math.max(...all.map(q => q.z)), lead = mo.center(T + .12 * sp, sp) - c;
   const tipY = v.y + v.h * .66, deep = Math.max(...all.map(q => q.black * (q.f === 1 || q.f === 5 ? 1 : .4))), // başparmak ya da serçe siyahtaysa el içeri girer, beyazlara da siyahların arasından basılır
-    white = f => (tipY + u * REACH[f]) * (1 - deep) + (v.y + v.h * .525 + u * REACH[f] * .28) * deep, black = f => v.y + v.h * .49 + u * REACH[f] * .25, tilt = Math.max(-.1, Math.min(.1, lead * .08)), ct = Math.cos(tilt), st = Math.sin(tilt);
+    white = f => (tipY + u * REACH[f]) * (1 - deep) + (v.y + v.h * .525 + u * REACH[f] * .28) * deep, black = f => v.y + v.h * .49 + u * REACH[f] * .25, tilt = Math.max(-.14, Math.min(.14, lead * .12)), ct = Math.cos(tilt), st = Math.sin(tilt);
   // Avuç, basan parmakların doğal durduğu yere gider; boştakiler az çeker
   let a = 0, b = 0; for (const q of all) { const k = .12 + q.w; a += (px(q.x) - (TIP[q.f][0] - ROOT[3][0]) * S * sd) * k; b += k; }
   const ox = a / b, oy0 = tipY + u * (LEN + .45 * wide + dip * .1 - lift * .08) - Math.max(...all.map(q => q.black * (white(q.f) - black(q.f)))) * .3;
   // Orta parmak ekleminin yeri: basan hiçbir parmak çok kısalıp uzamasın (kısalan parmağın dibi kıvrılıp bozulur)
   const need = all.map(q => { const r = ROOT[q.f], X = (r[0] - ROOT[3][0]) * S * sd, Y = (r[1] - ROOT[3][1]) * S, l = AX[q.f].l * S; return { w: .06 + q.w, dx: (px(q.x) - ox - X * ct + Y * st) / l, y: (white(q.f) + (black(q.f) - white(q.f)) * q.black - X * st - Y * ct) / l, l }; });
   const cost = y => { let c = .02 * ((y - oy0) / u) ** 2; for (const n of need) { const s = Math.hypot(n.dx, y / n.l - n.y); c += n.w * (s < .92 ? 9 * (.92 - s) ** 2 : s > 1.1 ? (s - 1.1) ** 2 : 0); } return c; };
-  let lo = oy0 - u, hi = oy0 + 2.2 * u; for (let i = 0; i < 26; i++) { const p = lo + (hi - lo) * .382, q = lo + (hi - lo) * .618; cost(p) < cost(q) ? hi = q : lo = p; } const oy = (lo + hi) / 2;
+  let lo = oy0 - u, hi = oy0 + 2.2 * u; for (let i = 0; i < 26; i++) { const p = lo + (hi - lo) * .382, q = lo + (hi - lo) * .618; cost(p) < cost(q) ? hi = q : lo = p; } const oy = (lo + hi) / 2 + u * (dip * .3 - lift * .5); // bilek: vuruştan önce kalkar, vuruşta iner
   const palm = (x, y) => { const X = (x - ROOT[3][0]) * S * sd, Y = (y - ROOT[3][1]) * S; return [ox + X * ct - Y * st, oy + X * st + Y * ct]; };
   const tips = {}, bones = up => { const B = {}; for (let f = 1; f <= 5; f++) { const q = F[f], a = AX[f], k = palm(a.kx, a.ky);
-    const gy = white(f) + (black(f) - white(f)) * q.black, ty = gy - q.z * u * .5 * up; tips[f] = { ...q, ground: [px(q.x), gy] };
+    const gy = white(f) + (black(f) - white(f)) * q.black, ty = gy - q.z * u * .85 * up; tips[f] = { ...q, ground: [px(q.x), gy] };
     // boştaki parmak doğal açısından az sapar, basan parmak tuşuna uzanır
     const rest = Math.atan2(a.x * sd, -a.y) + tilt, len = Math.hypot(px(q.x) - k[0], ty - k[1]), lim = .3 + .4 * wide + .5 * q.w; let an = Math.atan2(px(q.x) - k[0], k[1] - ty) - rest; an = rest + lim * Math.tanh(an / lim) * (1 - q.w) + an * q.w;
     const s = len / a.l / S; B[f] = { k, x: Math.sin(an), y: -Math.cos(an), s: S * (s + (Math.max(.74, Math.min(1.12, s)) - s) * (1 - q.w)) }; } return B; };

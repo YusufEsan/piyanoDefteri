@@ -50,7 +50,7 @@ export async function readScore(files, onStatus = () => {}, choose = null, signa
     if (files.some(f => !isXml(f)) && !await helper()) throw new Error('PDF ve fotoğraf okumak için yardımcı programın bilgisayarında çalışması gerekir. Proje klasöründe “npm run kur” ve ardından “npm start” yazıp uygulamayı oradan aç. MusicXML ve MIDI dosyaları burada da çalışır.');
     const xs = []; for (const [i, f] of files.entries()) { onStatus(files.length > 1 ? `${files.length} sayfadan ${i + 1}. okunuyor` : 'Notan okunuyor', i); 
       const x = extOf(f); try { if (!done.has(f)) done.set(f, isXml(f) ? await xmlFrom(f, x) : await omr(f, x, signal)); } catch (e) { if (files.length > 1 && !signal?.aborted) e.message = `${i + 1}. sayfa: ${e.message}`; throw e; } xs.push(done.get(f)); }
-    const xml = xs.length > 1 ? mergeXML(xs) : xs[0]; s = parseMusicXML(xml); s.src = { xml, pages: files.map((f, i) => kept.get(f) ?? { name: f.name, xml: xs[i] }) }; s.title = ''; if (files.some(f => !isXml(f))) s.warnings.unshift('Bu notayı bilgisayar görüntüden okudu; yanlış okunan yerler olabilir, aslıyla karşılaştır.');
+    const xml = xs.length > 1 ? mergeXML(xs) : xs[0]; s = parseMusicXML(xml); s.src = { xml, pages: files.map((f, i) => kept.get(f) ?? { name: f.name, xml: xs[i] }) }; s.title = ''; if (files.some(f => !isXml(f))) s.warnings.unshift('Görüntüden okundu, yanlış nota olabilir.');
   } else if (/^gp[x345]?$/.test(ext)) throw new Error('Guitar Pro dosyası doğrudan açılamıyor. MuseScore’da açıp MusicXML ya da MIDI olarak kaydet, sonra onu yükle.');
   else throw new Error(`.${ext} dosyaları desteklenmiyor. MusicXML, MXL, MIDI, PDF veya nota fotoğrafı yükle.`);
   s.title ||= base; return s;

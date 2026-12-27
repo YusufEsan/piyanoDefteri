@@ -83,7 +83,7 @@ export function parseMusicXML(xml, Parser = globalThis.DOMParser) {
   });
   if (!raw.length) throw new Error('Dosyada çalınacak nota bulunamadı.');
   if (grace) warnings.push(`${grace} süsleme notası atlandı.`);
-  if (!tempos.length) warnings.push('Dosyada tempo yazmıyor; 90 BPM ile açıldı, alttan değiştirebilirsin.');
+  if (!tempos.length) warnings.push('Tempo yazmıyordu, 90 BPM ile açıldı.');
 
   // Tekrarları aç
   const order = unroll(M);
