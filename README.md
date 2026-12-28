@@ -53,7 +53,7 @@ Beş parmak alıştırmasından Ay Işığı'na. Parça ya da besteci adıyla ar
 <td width="50%" valign="top">
 <img src="docs/solel.png" alt="Yalnız ezgisi olan parçaya eklenmiş sol el">
 <h3>Eksik sol eli tamamlar</h3>
-Notada yalnız ezgi varsa ona uyan bir sol el yazar. Duygusal, akıcı, ritimli ya da sade.
+Notada yalnız ezgi varsa ona uyan bir sol el yazar. Duygusal, akıcı, ritimli ya da sade. Kendi sol eli olan parçada da orijinali bırakıp bunlardan birine geçebilirsin.
 </td>
 <td width="50%" valign="top">
 <img src="docs/ses.png" alt="Piyano sesi ve MIDI klavye ayarları">
@@ -101,7 +101,7 @@ Daha hızlı okumak istersen bir kez `npm run kur` çalıştır (Mac, [`uv`](htt
 
 - Dosyada parmak numarası varsa o kullanılır, yoksa hesaplanır (`src/fingering.js`).
 - Süsleme notaları ve D.C. / D.S. dönüşleri çalınmaz; uygulama bunu söyler.
-- Otomatik sol el: sol eli olmayan parçada tonu bulur, melodiye uyan kolay bir eşlik üretir (`src/accompany.js`, kural tabanlı), melodiyle yarım ses çakışan notaları ayıklar; "Otomatik" parçanın havasına bakar: ağır ve seyrek ezgide "Duygusal" (pes bastan geniş açılan, pedallı kırık akor), ötekilerde "Akıcı"; istersen "Ritimli" ya da "Sade" seçilir (şarkıya özel saklanır), düğmeyle açılıp kapanır.
+- Otomatik sol el: sol eli olmayan parçada tonu bulur, melodiye uyan kolay bir eşlik üretir (`src/accompany.js`, kural tabanlı), melodiyle yarım ses çakışan notaları ayıklar; "Otomatik" parçanın havasına bakar: ağır ve seyrek ezgide "Duygusal" (pes bastan geniş açılan, pedallı kırık akor), ötekilerde "Akıcı"; istersen "Ritimli" ya da "Sade" seçilir (şarkıya özel saklanır), düğmeyle açılıp kapanır; kendi sol eli olan parçada "Orijinal" seçili gelir, başka stil seçilirse sağ el korunur, sol el yeniden yazılır.
 - Çok sayfalı şarkı: görüntü, PDF ve MusicXML sayfaları eklenir, sıralanır, tek parça olarak okunur. Kayıtlı projeye + ile sonradan sayfa eklenir.
 - Projelerim: yüklenen notalar, kaldığın yer, hız ve el seçimi yalnızca o tarayıcıda (IndexedDB) saklanır; site verisi silinirse gider. “Projeleri dışa aktar” hepsini tek `.piyano` dosyasına koyar, “İçe aktar” geri alır (`src/backup.js`).
 - Hazır parçalar: telifi bitmiş 81 ezgi ve alıştırma; `scripts/songs.mjs` ve `songs2.mjs` içinde yazılı, `node scripts/make-samples.mjs` üretir. Çoğu kısa ya da kolaylaştırılmış düzenlemedir.

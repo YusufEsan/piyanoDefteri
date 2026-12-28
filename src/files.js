@@ -37,7 +37,7 @@ export function fromPage(p) { const f = new File([p.xml], p.name + '.musicxml');
 // Saklanan projeyi yeniden kur
 export async function fromSource(src, title) {
   const m = src.xml ? null : await midi(src.midi), s = m ? fromMidi(m, title, src.pick) : parseMusicXML(src.xml); s.title = title; s.src = src;
-  if (src.kayit) { s.warnings = []; s.auto = null; sustain(s.notes, m.tracks.flatMap(t => t.controlChanges[64] ?? []).sort((a, b) => a.time - b.time)); } return s; // kendi kaydı: çalındığı gibi kalır, sol el eklenmez
+  if (src.kayit) { s.warnings = []; s.auto = null; sustain(s.notes, m.tracks.flatMap(t => t.controlChanges[64] ?? []).sort((a, b) => a.time - b.time)); } return s; // kendi kaydı: çalındığı gibi kalır, sol el kendiliğinden eklenmez
 }
 export const inOrder = files => [...files].sort((a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true }));
 

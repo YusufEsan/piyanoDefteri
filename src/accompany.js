@@ -27,6 +27,8 @@ function room(s, own) {
   return ms.length >= Math.max(1, s.measures.length * .3) ? { R, ms } : null;
 }
 export const needsLeft = (s, own = s.notes) => !!room(s, own);
+// Kendi sol eli olan parça: sağ eli kopyalanır, istenirse altına başka bir sol el yazılır. Uygun değilse null
+export function melody(s, own = s.notes) { const R = own.filter(n => n.h === 'R').map(n => ({ ...n })); return room(s, R) ? R : null; }
 
 export function harmony(s, own = s.notes) {
   const r = room(s, own); if (!r) return null; const { R, ms } = r, key = findKey(R, s.fifths), seg = [];
