@@ -1,10 +1,10 @@
 <div align="center">
 
-<a href="https://yusufesan.github.io/piyanoDefteri/"><img src="docs/kapak.png" alt="Piyano Defteri. Notanı yükle, eller sana göstersin." width="100%"></a>
+<a href="https://yusufesan.github.io/piyanoDefteri/" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/%E2%96%B6%20S%C4%B0TEY%C4%B0%20A%C3%87%20VE%20%C3%87AL-yusufesan.github.io%2FpiyanoDefteri-2350e6?style=for-the-badge&labelColor=111827" alt="Siteyi aç ve çal: yusufesan.github.io/piyanoDefteri" height="40"></a>
 
 <br>
 
-<a href="https://yusufesan.github.io/piyanoDefteri/">&#8203;$`\rlap{\color{#2350e6}{\rule[-18px]{230px}{48px}}}\hspace{34px}\color{white}{\large\text{▶  𝗦𝗶𝘁𝗲𝘆𝗶 𝗮𝗰̧ 𝘃𝗲 𝗰̧𝗮𝗹}}\hspace{34px}`$&#8203;</a>
+<a href="https://yusufesan.github.io/piyanoDefteri/"><img src="docs/kapak.png" alt="Piyano Defteri. Notanı yükle, eller sana göstersin." width="100%"></a>
 
 </div>
 
