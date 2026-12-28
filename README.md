@@ -3,7 +3,8 @@
 <a href="https://yusufesan.github.io/piyanoDefteri/"><img src="docs/kapak.png" alt="Piyano Defteri. Notanı yükle, eller sana göstersin." width="100%"></a>
 
 <br>
-<a href="https://yusufesan.github.io/piyanoDefteri/"><kbd><h3>&nbsp;&nbsp;&nbsp;▶&nbsp; Siteyi aç ve çal&nbsp;&nbsp;&nbsp;</h3><br></kbd></a>
+
+<a href="https://yusufesan.github.io/piyanoDefteri/"><kbd><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>▶&nbsp;&nbsp;Siteyi aç ve çal</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br><br></kbd></a>
 
 </div>
 
