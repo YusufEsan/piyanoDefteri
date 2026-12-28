@@ -4,7 +4,7 @@
 
 <br>
 
-<a href="https://yusufesan.github.io/piyanoDefteri/"><kbd><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>▶&nbsp;&nbsp;Siteyi aç ve çal</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br><br></kbd></a>
+<a href="https://yusufesan.github.io/piyanoDefteri/">&#8203;$`\rlap{\color{#2350e6}{\rule[-18px]{230px}{48px}}}\hspace{34px}\color{white}{\large\text{▶  𝗦𝗶𝘁𝗲𝘆𝗶 𝗮𝗰̧ 𝘃𝗲 𝗰̧𝗮𝗹}}\hspace{34px}`$&#8203;</a>
 
 </div>
 
